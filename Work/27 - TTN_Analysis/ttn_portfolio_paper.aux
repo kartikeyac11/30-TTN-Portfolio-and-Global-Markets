@@ -1,0 +1,61 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Mathematical Framework}{3}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}The XY Model Hamiltonian}{3}{subsection.2.1}\protected@file@percent }
+\newlabel{eq:hamiltonian}{{1}{3}{The XY Model Hamiltonian}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Hyperbolic Geometry and Ward Clustering}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Free Energy and Portfolio Weights}{4}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Quantum Rotor Discretization}{4}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Discrete Angular States}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Quantum rotor discretization with $D=16$ angular states. Each asset can be in a superposition of these discrete angles.}}{5}{figure.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:rotor}{{1}{5}{Quantum rotor discretization with $D=16$ angular states. Each asset can be in a superposition of these discrete angles}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Rotor Operators}{5}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Tree Tensor Network Architecture}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Network Structure}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Tree Tensor Network structure. Leaf nodes (red) contain learnable parameters $\phi _i$ for each asset's angle distribution. Internal nodes (blue) facilitate information flow along the tree.}}{6}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:ttn}{{2}{6}{Tree Tensor Network structure. Leaf nodes (red) contain learnable parameters $\phi _i$ for each asset's angle distribution. Internal nodes (blue) facilitate information flow along the tree}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Energy Computation}{6}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Portfolio Weight Extraction}{6}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Optimization Algorithm}{6}{section.5}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces TTN Portfolio Optimization}}{6}{algorithm.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Empirical Results}{7}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Data and Markets}{7}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Ward Clustering and Coupling Matrix}{7}{subsection.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces S\&P 500: Hierarchical clustering structure and resulting coupling matrix.}}{7}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:sp500_structure}{{3}{7}{S\&P 500: Hierarchical clustering structure and resulting coupling matrix}{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Efficient Frontier Comparison}{8}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces S\&P 500: TTN path (red) vs Classical XY path (blue) overlaid on the Markowitz efficient frontier. Both methods trace paths through risk-return space as temperature varies.}}{7}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:frontier}{{4}{7}{S\&P 500: TTN path (red) vs Classical XY path (blue) overlaid on the Markowitz efficient frontier. Both methods trace paths through risk-return space as temperature varies}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Sharpe Ratio Comparison}{7}{subsection.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Sharpe ratio vs temperature. TTN (red) consistently achieves comparable or higher Sharpe ratios than Classical XY (blue), especially at higher temperatures.}}{7}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:sharpe}{{5}{7}{Sharpe ratio vs temperature. TTN (red) consistently achieves comparable or higher Sharpe ratios than Classical XY (blue), especially at higher temperatures}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Portfolio Weight Distribution}{8}{subsection.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Portfolio weight comparison at $T=1.0$ for S\&P 500. TTN produces a different allocation than Classical XY, often with more balanced weights.}}{8}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:weights}{{6}{8}{Portfolio weight comparison at $T=1.0$ for S\&P 500. TTN produces a different allocation than Classical XY, often with more balanced weights}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Entropy (Diversification)}{8}{subsection.6.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Portfolio entropy vs temperature. Higher entropy indicates more diversification. The dashed line shows maximum entropy ($\log N$).}}{8}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:entropy}{{7}{8}{Portfolio entropy vs temperature. Higher entropy indicates more diversification. The dashed line shows maximum entropy ($\log N$)}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}Optimization Convergence}{10}{subsection.6.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces TTN optimization convergence at $T=1.0$. Left: Free energy decreases monotonically. Right: Entropy stabilizes as the distribution converges.}}{10}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:convergence}{{8}{10}{TTN optimization convergence at $T=1.0$. Left: Free energy decreases monotonically. Right: Entropy stabilizes as the distribution converges}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Out-of-Sample Performance}{10}{subsection.6.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Out-of-sample cumulative returns (2025). TTN portfolio compared against Classical XY, Equal Weight, and Max Sharpe benchmarks.}}{10}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:oos}{{9}{10}{Out-of-sample cumulative returns (2025). TTN portfolio compared against Classical XY, Equal Weight, and Max Sharpe benchmarks}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.9}Summary Statistics}{11}{subsection.6.9}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Performance comparison at $T=1.0$ (annualized)}}{11}{table.caption.11}\protected@file@percent }
+\newlabel{tab:results}{{1}{11}{Performance comparison at $T=1.0$ (annualized)}{table.caption.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion}{11}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Advantages of TTN Approach}{11}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Limitations}{11}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Future Directions}{11}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusion}{11}{section.8}\protected@file@percent }
+\bibcite{markowitz}{1}
+\bibcite{hrp}{2}
+\bibcite{ttn}{3}
+\bibcite{xy_finance}{4}
+\bibcite{hyperbolic}{5}
+\gdef \@abspage@last{12}

@@ -1,0 +1,45 @@
+\contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
+\contentsline {section}{\numberline {2}Model and Lattice Geometry}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The XY Quantum Antiferromagnet}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Kagome Lattice Structure}{3}{subsection.2.2}%
+\contentsline {paragraph}{Bravais vectors.}{4}{section*.2}%
+\contentsline {paragraph}{Sublattice positions.}{4}{section*.3}%
+\contentsline {paragraph}{Frustration.}{4}{section*.4}%
+\contentsline {subsection}{\numberline {2.3}Reciprocal Space and Brillouin Zone}{4}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Mean-Field Spinon Theory}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Abrikosov Fermion Representation}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Mean-Field Decoupling}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Bloch Hamiltonian}{5}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Results and Analysis}{6}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Band Structure Along the High-Symmetry Path}{6}{subsection.4.1}%
+\contentsline {paragraph}{Analytical verification.}{6}{section*.7}%
+\contentsline {subsection}{\numberline {4.2}Three-Dimensional Dispersion Surface}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Two-Dimensional Dispersion Contours}{7}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Dirac Point Analysis}{8}{subsection.4.4}%
+\contentsline {paragraph}{Low-energy effective Hamiltonian.}{8}{section*.11}%
+\contentsline {subsection}{\numberline {4.5}Density of States}{9}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Physical Interpretation: The U(1) Dirac Spin Liquid}{10}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Spinon Spectrum and Filling}{10}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Emergent Gauge Structure}{10}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Stability of the Spin Liquid}{10}{subsection.5.3}%
+\contentsline {paragraph}{1.\ Monopole proliferation.}{10}{section*.13}%
+\contentsline {paragraph}{2.\ Magnetic ordering instabilities.}{10}{section*.14}%
+\contentsline {subsection}{\numberline {5.4}Experimental Signatures}{10}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Free Energy Analysis}{11}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Thermodynamic Formalism}{11}{subsection.6.1}%
+\contentsline {paragraph}{Internal energy.}{11}{section*.15}%
+\contentsline {paragraph}{Entropy.}{11}{section*.16}%
+\contentsline {paragraph}{Helmholtz free energy.}{11}{section*.17}%
+\contentsline {paragraph}{Specific heat.}{11}{section*.18}%
+\contentsline {subsection}{\numberline {6.2}Thermodynamic Results}{12}{subsection.6.2}%
+\contentsline {paragraph}{Zero-temperature Fermi level.}{12}{section*.20}%
+\contentsline {paragraph}{Low-temperature specific heat.}{12}{section*.21}%
+\contentsline {paragraph}{High-temperature limit.}{13}{section*.22}%
+\contentsline {subsection}{\numberline {6.3}Mean-Field Free Energy Landscape}{13}{subsection.6.3}%
+\contentsline {paragraph}{Scaling property.}{13}{section*.23}%
+\contentsline {subsection}{\numberline {6.4}Self-Consistent Order Parameter and Critical Temperature}{14}{subsection.6.4}%
+\contentsline {paragraph}{Interpretation of $T_c$.}{14}{section*.25}%
+\contentsline {subsection}{\numberline {6.5}Analytical Low-Temperature Expansion}{15}{subsection.6.5}%
+\contentsline {paragraph}{Contrast with the Dirac spin liquid.}{15}{section*.26}%
+\contentsline {section}{\numberline {7}Summary of Key Results}{15}{section.7}%
+\contentsline {section}{\numberline {8}Conclusion}{15}{section.8}%

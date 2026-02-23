@@ -1,0 +1,258 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\graphicspath{{./}}
+\onehalfspacing
+
+\title{A Comprehensive Report on Tensor-Tree Network Portfolio Optimization\\
+\large Global Markets, Mixed Global Allocation, and Personal Portfolio Diagnostics}
+\author{Project Artifact Synthesis}
+\date{\today}
+
+\newcommand{\fullfig}[3]{
+\begin{figure}[H]
+\centering
+\includegraphics[width=#1\textwidth]{#2}
+\caption{#3}
+\end{figure}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This article consolidates all research artifacts in the folder \texttt{30 - TTN Portfolio and Global Markets} into a single technical narrative. The work implements tensor-tree network (TTN) portfolio optimization using an XY-model-inspired free-energy objective, with hierarchical clustering topology, optional random matrix theory (RMT) correlation cleaning, and temperature-controlled allocation behavior. The document covers (i) single-market global experiments across eight equity universes, (ii) a mixed global portfolio spanning all markets, (iii) a personal-portfolio TTN pipeline with risk-flow diagnostics and allocation constraints, and (iv) geometric and contraction visualizations. Every available plot is included and interpreted.
+\end{abstract}
+
+\section{Artifact Scope and Objective}
+The folder contains two executable research pipelines:
+\begin{itemize}
+\item \texttt{ttn\_global\_markets.py}: multi-market and mixed-global TTN optimization.
+\item \texttt{ttn\_personal\_portfolio.py}: personal-portfolio TTN optimization with explicit constraints and diagnostics.
+\end{itemize}
+
+It also contains generated figures, tables, animations, and summary text:
+\begin{itemize}
+\item Per-market and mixed-global performance dashboards (\texttt{*.png}).
+\item Personal-portfolio diagnostics (\texttt{personal\_portfolio\_*.png}).
+\item Geometric and tensor visuals (\texttt{poincare\_*.png}, \texttt{tn\_*.png}).
+\item Animation files (\texttt{*.gif}) and frame sequence.
+\item Summary statistics (\texttt{SUMMARY\_REPORT.txt}, \texttt{MIXED\_GLOBAL\_weights.csv}).
+\end{itemize}
+
+\section{Methodology Overview}
+\subsection{Core TTN Optimization Logic}
+The global pipeline follows this sequence:
+\begin{enumerate}
+\item Download market data (or generate synthetic fallback data).
+\item Compute returns, covariance, and correlation.
+\item Apply Marcenko-Pastur RMT cleaning when sample count is sufficient.
+\item Build a hierarchical TTN from correlation-derived distances.
+\item Initialize XY Fourier-mode tensors at leaves and internal nodes.
+\item Contract the tree bottom-up (partition function) and propagate environments top-down.
+\item Compute leaf marginals, map angular statistics to long-only portfolio weights.
+\item Sweep temperature $T$ to traverse concentration-diversification regimes.
+\item Evaluate in-sample and out-of-sample return, volatility, and Sharpe ratio.
+\end{enumerate}
+
+\subsection{Personal-Portfolio Variant}
+The personal pipeline preserves the TTN principle but adds:
+\begin{itemize}
+\item Explicit asset-class design (equities, core index fund, gold, silver).
+\item RG-style truncation diagnostics and singular value analysis.
+\item Practical allocation caps (commodity cap and per-equity cap).
+\item Baseline comparison (equal weight and classical references).
+\end{itemize}
+
+\section{Experimental Setup}
+From \texttt{SUMMARY\_REPORT.txt}, the global experiments use:
+\begin{itemize}
+\item Train period: 2023-01-01 to 2025-01-01
+\item Test period: 2025-01-01 to 2026-01-01
+\item Hyperparameters: $\alpha=0.5$, $\lambda=5.0$, $\gamma=0.1$
+\item Temperature grid: $T \in \{0.1,0.5,1.0,2.0,5.0,10.0\}$
+\end{itemize}
+
+\section{Global Single-Market Results}
+Table~\ref{tab:single-market-summary} summarizes best test-temperature performance for each market.
+
+\begin{table}[H]
+\centering
+\caption{Best-temperature summary by market (from \texttt{SUMMARY\_REPORT.txt}).}
+\label{tab:single-market-summary}
+\begin{tabular}{lcccc}
+\toprule
+Market & Assets & Best $T$ & Train Sharpe & Test Sharpe \\
+\midrule
+S\&P 500 (USA) & 30 & 1.0 & 2.423 & 0.693 \\
+FTSE 100 (UK) & 30 & 10.0 & 0.136 & 1.555 \\
+DAX 40 (Germany) & 30 & 0.1 & 1.409 & 1.480 \\
+Nikkei 225 (Japan) & 30 & 1.0 & 1.399 & 0.832 \\
+Hang Seng (Hong Kong) & 30 & 5.0 & 0.151 & 1.512 \\
+Nifty 50 (India) & 30 & 0.1 & 4.606 & 2.663 \\
+CAC 40 (France) & 30 & 0.5 & 1.008 & 0.972 \\
+ASX 50 (Australia) & 30 & 0.1 & 3.516 & 4.298 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each market dashboard has the same six-panel structure: correlation matrix, Poincare embedding, in-sample frontier, weight evolution vs temperature, train-vs-test Sharpe bars, and out-of-sample frontier.
+
+\fullfig{0.95}{SP500_ttn_results.png}{S\&P 500 TTN dashboard. Test Sharpe is materially lower than train Sharpe, indicating stronger in-sample than out-of-sample behavior.}
+\fullfig{0.95}{FTSE100_ttn_results.png}{FTSE 100 TTN dashboard. Performance improves at higher temperature, suggesting smoother allocations generalize better here.}
+\fullfig{0.95}{DAX40_ttn_results.png}{DAX 40 TTN dashboard. Low-temperature regime achieves the strongest reported test Sharpe for this market.}
+\fullfig{0.95}{NIKKEI225_ttn_results.png}{Nikkei 225 TTN dashboard. Mid-temperature solutions are favored relative to extreme low/high temperature settings.}
+\fullfig{0.95}{HANGSENG_ttn_results.png}{Hang Seng TTN dashboard. Higher-temperature allocations improve out-of-sample stability in this experiment.}
+\fullfig{0.95}{NIFTY50_ttn_results.png}{Nifty 50 TTN dashboard. The strongest train and test Sharpe among major markets in this run appears in lower-temperature settings.}
+\fullfig{0.95}{CAC40_ttn_results.png}{CAC 40 TTN dashboard. Mid-temperature optimization balances risk-return and test Sharpe best in this case.}
+\fullfig{0.95}{ASX50_ttn_results.png}{ASX 50 TTN dashboard. Very strong out-of-sample Sharpe is observed, with low-temperature concentration working best in this sample.}
+
+\section{Mixed Global Portfolio Results}
+The mixed-global run samples assets from all eight markets and optimizes on the same TTN machinery.
+
+\begin{table}[H]
+\centering
+\caption{Mixed-global temperature sweep summary (from \texttt{SUMMARY\_REPORT.txt}).}
+\label{tab:mixed-summary}
+\begin{tabular}{ccccc}
+\toprule
+$T$ & Train Sharpe & Test Sharpe & Train Vol (\%) & Test Vol (\%) \\
+\midrule
+0.1 & NaN & NaN & NaN & NaN \\
+0.5 & 2.484 & 1.847 & 10.62 & 10.68 \\
+1.0 & 2.071 & 1.507 & 10.50 & 10.52 \\
+2.0 & 1.879 & 1.339 & 10.47 & 10.47 \\
+5.0 & 1.768 & 1.240 & 10.45 & 10.45 \\
+10.0 & 1.731 & 1.207 & 10.45 & 10.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The $T=0.1$ regime is numerically unstable in this mixed run (NaN metrics), while $T=0.5$ is the best test setting.
+
+\begin{table}[H]
+\centering
+\caption{Top mixed-global holdings at $T=0.5$ from \texttt{MIXED\_GLOBAL\_weights.csv}.}
+\label{tab:top-holdings}
+\begin{tabular}{lll}
+\toprule
+Ticker & Market & Weight \\
+\midrule
+1928.HK & HANGSENG & 0.0761 \\
+9432.T & NIKKEI225 & 0.0529 \\
+VOD.L & FTSE100 & 0.0463 \\
+HCLTECH.NS & NIFTY50 & 0.0353 \\
+BAJFINANCE.NS & NIFTY50 & 0.0353 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\fullfig{0.95}{MIXED_GLOBAL_ttn_results.png}{Mixed-global TTN dashboard. Country-level diversification and temperature dependence are visualized jointly; $T=0.5$ is best on test Sharpe among finite solutions.}
+
+\section{Personal Portfolio TTN Diagnostics}
+The personal pipeline emphasizes interpretability of risk-flow and practical constraints. The figures below document correlation structure, tree topology, contraction/truncation behavior, allocation outcomes, and baseline comparisons.
+
+\fullfig{0.92}{personal_portfolio_correlation.png}{Personal portfolio correlation structure used to initialize TTN topology.}
+\fullfig{0.92}{personal_portfolio_ttn_tree.png}{Hierarchical TTN tree learned from correlation-based distance with Ward linkage.}
+\fullfig{0.92}{personal_portfolio_risk_flow.png}{RG risk-flow diagnostics across contraction levels; shows how local risk information is aggregated.}
+\fullfig{0.92}{personal_portfolio_singular_values.png}{Singular-value spectrum used by truncation. Larger retained modes represent dominant systematic factors.}
+\fullfig{0.92}{personal_portfolio_weights.png}{Weight behavior across TTN temperatures plus baseline allocations.}
+\fullfig{0.92}{personal_portfolio_comparison.png}{Performance comparison across methods (return, volatility, Sharpe, diversification metrics).}
+
+\section{Geometric and Tensor Visual Assets}
+These visuals support the methodological intuition for tree geometry and tensor contraction behavior.
+
+\fullfig{0.85}{poincare_embedding_demo.png}{Poincare disk embedding demonstration for hierarchical market geometry.}
+\fullfig{0.95}{tn_small_tree_results.png}{Small-tree tensor network result visualization used for sanity-checking contraction behavior.}
+\fullfig{0.95}{tn_real_data_results.png}{Tensor network output on real-data scenario, complementing the market dashboards.}
+
+\section{Animation Artifacts and Static Previews}
+PDF does not natively embed GIF animation frames as playable media in this workflow, so static previews are included below. The original files are:
+\begin{itemize}
+\item \texttt{poincare\_embedding\_animation.gif}
+\item \texttt{tn\_contraction\_animation.gif}
+\end{itemize}
+
+\fullfig{0.75}{poincare_embedding_animation_preview.png}{Static preview (first frame) of \texttt{poincare\_embedding\_animation.gif}.}
+\fullfig{0.75}{tn_contraction_animation_preview.png}{Static preview (first frame) of \texttt{tn\_contraction\_animation.gif}.}
+
+\section{Poincare Animation Frame Sequence}
+All extracted frame images are included below for complete traceability.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_00.png}\caption{Frame 00}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_01.png}\caption{Frame 01}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_02.png}\caption{Frame 02}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_03.png}\caption{Frame 03}\end{subfigure}
+\caption{Poincare embedding animation frames 00--03: early geometry formation.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_04.png}\caption{Frame 04}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_05.png}\caption{Frame 05}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_06.png}\caption{Frame 06}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_07.png}\caption{Frame 07}\end{subfigure}
+\caption{Poincare embedding animation frames 04--07: intermediate radial and angular separation.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_08.png}\caption{Frame 08}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_09.png}\caption{Frame 09}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_10.png}\caption{Frame 10}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_11.png}\caption{Frame 11}\end{subfigure}
+\caption{Poincare embedding animation frames 08--11: structure refinement.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_12.png}\caption{Frame 12}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_13.png}\caption{Frame 13}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_14.png}\caption{Frame 14}\end{subfigure}
+\begin{subfigure}{0.23\textwidth}\includegraphics[width=\linewidth]{poincare_frame_15.png}\caption{Frame 15}\end{subfigure}
+\caption{Poincare embedding animation frames 12--15: late-stage stabilization.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.35\textwidth}\includegraphics[width=\linewidth]{poincare_frame_16.png}\caption{Frame 16}\end{subfigure}
+\caption{Final frame of the Poincare embedding animation.}
+\end{figure}
+
+\section{Recovered Legacy Plot Set}
+The following five figures were recovered during folder consolidation. They are preserved here as supplementary run artifacts with unknown original labels.
+
+\fullfig{0.9}{32_ttn_global_markets__1.png}{Recovered legacy plot 1 (supplementary).}
+\fullfig{0.9}{32_ttn_global_markets__2.png}{Recovered legacy plot 2 (supplementary).}
+\fullfig{0.9}{32_ttn_global_markets__3.png}{Recovered legacy plot 3 (supplementary).}
+\fullfig{0.9}{32_ttn_global_markets__4.png}{Recovered legacy plot 4 (supplementary).}
+\fullfig{0.9}{32_ttn_global_markets__5.png}{Recovered legacy plot 5 (supplementary).}
+
+\section{Discussion}
+Across markets, temperature acts as a concentration control: low $T$ tends to produce sharper allocations, while higher $T$ smooths weights and can improve robustness depending on market structure. RMT cleaning appears to regularize noisy correlation modes before tree construction. The mixed-global experiment demonstrates that combining markets can preserve strong Sharpe at moderate temperatures while reducing concentration relative to single-market low-$T$ extremes.
+
+The personal pipeline provides stronger interpretability through explicit RG-flow and singular-value diagnostics, and practical feasibility through allocation caps.
+
+\section{Limitations and Next Technical Steps}
+\begin{itemize}
+\item Several results are sample-period dependent and should be re-run with rolling windows for stability analysis.
+\item Transaction costs, slippage, and turnover penalties are not integrated into the published summary.
+\item The recovered legacy plots lack metadata labels; future runs should auto-write figure provenance.
+\end{itemize}
+
+\section{Conclusion}
+The folder documents a coherent TTN-based portfolio research stack: global-market optimization, mixed-global allocation, and personal-portfolio diagnostics. The included figures collectively show the full workflow from correlation geometry and tensor contraction to out-of-sample performance and allocation structure. This report packages all available visual and tabular outputs into a single citable manuscript-style artifact.
+
+\end{document}

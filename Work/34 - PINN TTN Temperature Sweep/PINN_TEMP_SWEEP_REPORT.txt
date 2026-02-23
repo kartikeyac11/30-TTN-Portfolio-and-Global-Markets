@@ -1,0 +1,38 @@
+======================================================================
+PINN-ENHANCED TTN — FULL CONSTITUENTS + 0.5 TEMPERATURE SWEEP
+======================================================================
+
+Train: 2022-01-01 to 2025-01-01
+Test:  2025-01-01 to 2026-01-01
+Temperatures: [np.float64(0.5), np.float64(1.0), np.float64(1.5), np.float64(2.0), np.float64(2.5), np.float64(3.0), np.float64(3.5), np.float64(4.0), np.float64(4.5), np.float64(5.0), np.float64(5.5), np.float64(6.0), np.float64(6.5), np.float64(7.0), np.float64(7.5), np.float64(8.0), np.float64(8.5), np.float64(9.0), np.float64(9.5), np.float64(10.0)] (step=0.5)
+PINN Config: {'phase1_external_field': True, 'phase1_adaptive_temp': False, 'phase2_neural_coupling': True, 'phase3_spectral_cleaner': True, 'phase3_free_energy': True, 'n_epochs_external_field': 200, 'n_epochs_coupling': 150, 'n_epochs_spectral': 200, 'n_epochs_free_energy': 300, 'learning_rate': 0.001}
+
+S&P 500 (USA)             Assets=341   Best T=10.000   Train SR=0.254    Test SR=0.497   
+  MinCov(Test SR)=0.928    MaxSharpe(Test SR)=1.347    EqualW(Test SR)=0.497   
+  ActualFinal=116.65   TNBestFinal=108.95  
+FTSE 100 (UK)             Assets=20    Best T=0.500    Train SR=-0.002   Test SR=1.745   
+  MinCov(Test SR)=0.813    MaxSharpe(Test SR)=1.794    EqualW(Test SR)=1.588   
+  ActualFinal=120.23   TNBestFinal=125.95  
+DAX 40 (Germany)          Assets=40    Best T=0.500    Train SR=1.030    Test SR=-0.017  
+  MinCov(Test SR)=-0.799   MaxSharpe(Test SR)=2.961    EqualW(Test SR)=-0.124  
+  ActualFinal=120.24   TNBestFinal=99.83   
+Nikkei 225 (Japan)        Assets=160   Best T=0.500    Train SR=0.724    Test SR=1.366   
+  MinCov(Test SR)=1.286    MaxSharpe(Test SR)=1.351    EqualW(Test SR)=1.361   
+  ActualFinal=128.07   TNBestFinal=130.73  
+Hang Seng (Hong Kong)     Assets=84    Best T=0.500    Train SR=-0.201   Test SR=1.234   
+  MinCov(Test SR)=1.698    MaxSharpe(Test SR)=1.577    EqualW(Test SR)=1.215   
+  ActualFinal=130.61   TNBestFinal=130.52  
+Nifty 50 (India)          Assets=50    Best T=0.500    Train SR=0.840    Test SR=0.165   
+  MinCov(Test SR)=0.356    MaxSharpe(Test SR)=3.996    EqualW(Test SR)=-0.027  
+  ActualFinal=109.04   TNBestFinal=101.82  
+CAC 40 (France)           Assets=40    Best T=0.500    Train SR=1.107    Test SR=2.575   
+  MinCov(Test SR)=4.559    MaxSharpe(Test SR)=6.064    EqualW(Test SR)=2.166   
+  ActualFinal=109.64   TNBestFinal=128.83  
+ASX 50 (Australia)        Assets=49    Best T=0.500    Train SR=1.458    Test SR=0.544   
+  MinCov(Test SR)=-0.058   MaxSharpe(Test SR)=3.478    EqualW(Test SR)=0.425   
+  ActualFinal=104.85   TNBestFinal=105.44  
+Global Combined Index Portfolio Assets=8     Best T=0.500    Train SR=0.428    Test SR=1.415   
+  MinCov(Test SR)=1.355    MaxSharpe(Test SR)=1.326    EqualW(Test SR)=1.404   
+  ActualFinal=117.49   TNBestFinal=117.35  
+
+======================================================================

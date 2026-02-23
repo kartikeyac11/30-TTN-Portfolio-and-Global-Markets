@@ -1,0 +1,83 @@
+{
+  "system": "Hydrogen Atom (Radial s-states)",
+  "device": "cuda",
+  "avg_energy_abs_error": 0.09600075334310532,
+  "avg_fidelity": 0.4689550946156184,
+  "avg_state_fidelity": 0.46895505239566165,
+  "avg_manifold_fidelity": 0.4689550946156184,
+  "state_rows": [
+    {
+      "level": 1.0,
+      "learned_energy": -0.2878432869911194,
+      "exact_energy": -0.5,
+      "abs_energy_error": 0.21215671300888062,
+      "fidelity": 0.6437598466873169
+    },
+    {
+      "level": 2.0,
+      "learned_energy": -0.09168443828821182,
+      "exact_energy": -0.125,
+      "abs_energy_error": 0.03331556171178818,
+      "fidelity": 0.6885203123092651
+    },
+    {
+      "level": 3.0,
+      "learned_energy": -0.013025583699345589,
+      "exact_energy": -0.0555555559694767,
+      "abs_energy_error": 0.04252997040748596,
+      "fidelity": 0.07458499819040298
+    }
+  ],
+  "manifold_rows": [
+    {
+      "levels": "1",
+      "multiplicity": 1,
+      "learned_energy_mean": -0.2878432869911194,
+      "exact_energy_mean": -0.5,
+      "abs_energy_error_mean": 0.21215671300888062,
+      "manifold_fidelity": 0.6437598466873169
+    },
+    {
+      "levels": "2",
+      "multiplicity": 1,
+      "learned_energy_mean": -0.09168443828821182,
+      "exact_energy_mean": -0.125,
+      "abs_energy_error_mean": 0.03331556171178818,
+      "manifold_fidelity": 0.6885204315185547
+    },
+    {
+      "levels": "3",
+      "multiplicity": 1,
+      "learned_energy_mean": -0.013025583699345589,
+      "exact_energy_mean": -0.0555555559694767,
+      "abs_energy_error_mean": 0.04252997040748596,
+      "manifold_fidelity": 0.07458500564098358
+    }
+  ],
+  "degeneracy_groups": [
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "state_alignment": [
+    0,
+    1,
+    2
+  ],
+  "learned_energies_raw": [
+    -0.2878432869911194,
+    -0.09168443828821182,
+    -0.013025583699345589
+  ],
+  "exact_energies_raw": [
+    -0.5,
+    -0.125,
+    -0.0555555559694767
+  ]
+}

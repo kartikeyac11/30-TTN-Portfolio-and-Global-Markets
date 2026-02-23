@@ -1,0 +1,523 @@
+\documentclass[11pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{physics}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+
+\geometry{margin=1in}
+
+% Theorem environments
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}{Remark}[section]
+
+% Custom commands
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bp}{\mathbf{p}}
+\newcommand{\brho}{\boldsymbol{\rho}}
+\newcommand{\bSigma}{\boldsymbol{\Sigma}}
+
+% Title
+\title{\textbf{Dynamic Entropy-Regularized Flow Framework\\for Portfolio Allocation}\\[10pt]
+\large Theory, Algorithm, and Quantum Interpretation}
+\author{Quantitative Research}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a dynamic portfolio allocation framework that treats capital weights as a probability distribution evolving under entropy-regularized transport. The methodology combines: (1) Hierarchical Risk Parity (HRP) to define market geometry, (2) a Gibbs free energy functional balancing risk and diversification, (3) a discrete master equation governing capital flow, and (4) a quantum mechanical interpretation via Lindblad dynamics. The framework provides a principled interpolation between risk minimization ($T \to 0$) and maximum diversification ($T \to \infty$) through a temperature parameter $T$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+Classical portfolio optimization methods face several challenges:
+\begin{itemize}
+    \item \textbf{Markowitz}: Requires covariance matrix inversion, leading to estimation instability
+    \item \textbf{Equal Weight}: Ignores risk structure entirely
+    \item \textbf{HRP}: Heuristic without clear optimization objective
+\end{itemize}
+
+We propose an \emph{entropy-regularized flow framework} that:
+\begin{enumerate}
+    \item Treats portfolio weights $\bp = (p_1, \ldots, p_N)$ as a probability distribution
+    \item Evolves weights via a master equation with thermodynamic structure
+    \item Uses hierarchical clustering to define ``market geometry''
+    \item Admits interpretation as the classical limit of quantum dynamics
+\end{enumerate}
+
+%==============================================================================
+\section{Hierarchical Risk Geometry}
+%==============================================================================
+
+\subsection{Correlation Distance}
+
+Given the correlation matrix $\rho_{ij} = \text{Corr}(r_i, r_j)$ of asset returns, we define the \emph{correlation distance}:
+\begin{equation}
+    d_{ij} = \sqrt{2(1 - \rho_{ij})}
+\end{equation}
+
+\begin{remark}
+This metric satisfies:
+\begin{itemize}
+    \item $d_{ij} = 0$ when $\rho_{ij} = 1$ (perfect correlation)
+    \item $d_{ij} = 2$ when $\rho_{ij} = -1$ (perfect anti-correlation)
+    \item $d_{ij} = \sqrt{2}$ when $\rho_{ij} = 0$ (uncorrelated)
+\end{itemize}
+\end{remark}
+
+\subsection{Hierarchical Clustering}
+
+We perform agglomerative clustering (Ward linkage) on the distance matrix $D = (d_{ij})$ to construct a dendrogram $\mathcal{T}$. This tree structure defines the ``market geometry'':
+\begin{itemize}
+    \item Leaves correspond to individual assets
+    \item Internal nodes represent clusters of correlated assets
+    \item Tree distance $d_{\mathcal{T}}(i,j)$ measures ``relatedness'' of assets
+\end{itemize}
+
+\subsection{Tree Adjacency Matrix}
+
+The adjacency matrix $A_{ij}$ encodes which assets can directly exchange capital:
+\begin{equation}
+    A_{ij} = \frac{1}{d_{\mathcal{T}}(i,j) + 1}, \quad i \neq j
+\end{equation}
+with $A_{ii} = 0$. Assets in the same cluster have higher adjacency (easier capital transfer).
+
+\subsection{Hierarchical Risk Propagation}
+
+\begin{definition}[Cluster Risk]
+For a cluster $C$ containing assets $\{i_1, \ldots, i_k\}$, the cluster risk is:
+\begin{equation}
+    \rho_C = \sqrt{\bw_C^\top \bSigma_C \bw_C}
+\end{equation}
+where $\bSigma_C$ is the sub-covariance matrix and $\bw_C$ is the inverse-volatility weighted allocation within the cluster.
+\end{definition}
+
+\begin{definition}[Hierarchical Risk]
+The effective risk for asset $i$ incorporates both local and hierarchical information:
+\begin{equation}
+    \boxed{\rho_i^{\text{eff}} = \alpha \cdot \sigma_i + (1-\alpha) \cdot \rho_{\text{cluster}}(i)}
+\end{equation}
+where:
+\begin{itemize}
+    \item $\sigma_i$ = individual asset volatility (local scale)
+    \item $\rho_{\text{cluster}}(i)$ = weighted average of cluster risks along path to root
+    \item $\alpha \in [0,1]$ controls the scale dominance
+\end{itemize}
+\end{definition}
+
+The hierarchical risk $\rho_{\text{cluster}}(i)$ is computed by traversing from leaf $i$ to the root, weighting cluster risks by depth:
+\begin{equation}
+    \rho_{\text{cluster}}(i) = \frac{\sum_{C \in \text{path}(i \to \text{root})} w_C \cdot \rho_C}{\sum_{C \in \text{path}(i \to \text{root})} w_C}
+\end{equation}
+where $w_C = (\text{depth}(C) + 1) / (\text{max\_depth} + 1)$ gives more weight to deeper (more local) clusters.
+
+%==============================================================================
+\section{Free Energy Functional}
+%==============================================================================
+
+\subsection{Definition}
+
+We define the \emph{Gibbs free energy} for the portfolio distribution:
+\begin{equation}
+    \boxed{F(\bp) = \underbrace{\sum_{i=1}^N p_i \rho_i^{\text{eff}}}_{\text{Energy (risk)}} + \underbrace{T \sum_{i=1}^N p_i \log p_i}_{\text{Entropy term}}}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $p_i$ = capital weight of asset $i$ (probability distribution: $p_i \geq 0$, $\sum_i p_i = 1$)
+    \item $\rho_i^{\text{eff}}$ = hierarchical effective risk
+    \item $T > 0$ = temperature (entropy regularization parameter)
+\end{itemize}
+
+\subsection{Physical Interpretation}
+
+\begin{tcolorbox}[title=Temperature Controls the Risk-Entropy Tradeoff]
+\begin{itemize}
+    \item $T \to 0$: \textbf{Risk-dominated} --- minimize risk, concentrate in lowest-risk assets
+    \item $T \to \infty$: \textbf{Entropy-dominated} --- maximize entropy, equal-weight portfolio
+    \item $T \sim \text{median}(\rho)$: \textbf{Balanced regime} --- trade off risk and diversification
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{Gibbs Equilibrium}
+
+The equilibrium distribution minimizing $F(\bp)$ subject to $\sum_i p_i = 1$ is the \emph{Gibbs-Boltzmann distribution}:
+\begin{equation}
+    \boxed{p_i^* = \frac{e^{-\rho_i^{\text{eff}}/T}}{Z}, \quad Z = \sum_{j=1}^N e^{-\rho_j^{\text{eff}}/T}}
+\end{equation}
+
+\begin{proof}
+Using Lagrange multipliers, we minimize $\mathcal{L} = F(\bp) - \lambda(\sum_i p_i - 1)$:
+\begin{equation}
+    \frac{\partial \mathcal{L}}{\partial p_i} = \rho_i^{\text{eff}} + T(1 + \log p_i) - \lambda = 0
+\end{equation}
+Solving: $p_i = e^{(\lambda - T - \rho_i^{\text{eff}})/T}$. The normalization constraint determines $\lambda$.
+\end{proof}
+
+%==============================================================================
+\section{Master Equation Dynamics}
+%==============================================================================
+
+\subsection{Discrete Master Equation}
+
+Rather than jumping directly to the equilibrium, we evolve the portfolio continuously via the \emph{master equation}:
+\begin{equation}
+    \boxed{\frac{\partial p_i}{\partial t} = \sum_{j=1}^N \left[ W_{ji}(t) p_j - W_{ij}(t) p_i \right]}
+\end{equation}
+
+where $W_{ij}$ is the transition rate from state $i$ to state $j$.
+
+\subsection{Transition Rates}
+
+We choose entropy-regularized (Boltzmann-like) transition rates:
+\begin{equation}
+    \boxed{W_{ij} = A_{ij} \cdot \exp\left( -\frac{\rho_i^{\text{eff}} - \rho_j^{\text{eff}}}{2T} \right)}
+\end{equation}
+
+where $A_{ij}$ is the HRP tree adjacency matrix.
+
+\begin{proposition}[Detailed Balance]
+These transition rates satisfy detailed balance at the Gibbs equilibrium:
+\begin{equation}
+    W_{ij} p_j^* = W_{ji} p_i^*
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\begin{align}
+    \frac{W_{ij} p_j^*}{W_{ji} p_i^*} &= \frac{A_{ij} e^{-(\rho_i - \rho_j)/2T} \cdot e^{-\rho_j/T}}{A_{ji} e^{-(\rho_j - \rho_i)/2T} \cdot e^{-\rho_i/T}} \\
+    &= \frac{A_{ij}}{A_{ji}} \cdot e^{-(\rho_i - \rho_j)/2T + (\rho_j - \rho_i)/2T - \rho_j/T + \rho_i/T} \\
+    &= \frac{A_{ij}}{A_{ji}} \cdot e^{0} = 1 \quad \text{(since $A$ is symmetric)}
+\end{align}
+\end{proof}
+
+\subsection{Interpretation}
+
+\begin{itemize}
+    \item \textbf{First term} $\sum_j W_{ji} p_j$: probability flowing \emph{into} state $i$
+    \item \textbf{Second term} $\sum_j W_{ij} p_i$: probability flowing \emph{out of} state $i$
+    \item \textbf{Adjacency $A_{ij}$}: restricts flow to ``nearby'' assets in the hierarchy
+    \item \textbf{Boltzmann factor}: capital flows from high-risk to low-risk assets
+\end{itemize}
+
+%==============================================================================
+\section{Connection to Optimal Transport}
+%==============================================================================
+
+\subsection{Fokker-Planck Equation}
+
+In the continuum limit, the master equation becomes the \emph{Fokker-Planck equation}:
+\begin{equation}
+    \frac{\partial p}{\partial t} = \nabla \cdot (p \nabla V) + T \nabla^2 p
+\end{equation}
+where $V(\mathbf{x}) = \rho^{\text{eff}}(\mathbf{x})$ is the ``potential'' (risk landscape).
+
+\subsection{Wasserstein Gradient Flow}
+
+The Fokker-Planck equation is the \emph{Wasserstein gradient flow} of the free energy:
+\begin{equation}
+    \frac{\partial p}{\partial t} = -\nabla_W F[p]
+\end{equation}
+where $\nabla_W$ denotes the gradient in the Wasserstein-2 metric space of probability measures.
+
+\begin{theorem}[Otto's Calculus]
+The free energy $F[p]$ decreases monotonically along the flow:
+\begin{equation}
+    \frac{dF}{dt} = -\int p \left| \nabla \frac{\delta F}{\delta p} \right|^2 d\mathbf{x} \leq 0
+\end{equation}
+with equality only at equilibrium.
+\end{theorem}
+
+\subsection{Entropy-Regularized Optimal Transport}
+
+The discrete master equation can be viewed as entropy-regularized optimal transport:
+\begin{itemize}
+    \item Transport cost = risk differential $|\rho_i - \rho_j|$
+    \item Entropy regularization = temperature $T$
+    \item Graph constraint = HRP adjacency $A_{ij}$
+\end{itemize}
+
+This connects to Sinkhorn-type algorithms for optimal transport with entropic regularization.
+
+%==============================================================================
+\section{Quantum Interpretation}
+%==============================================================================
+
+\subsection{Density Matrix Correspondence}
+
+In quantum mechanics, a mixed state is described by a \emph{density matrix} $\hat{\rho}$:
+\begin{equation}
+    \hat{\rho} = \sum_\alpha p_\alpha \ket{\psi_\alpha}\bra{\psi_\alpha}
+\end{equation}
+
+In the ``asset basis'' $\{\ket{i}\}$, our classical probability $p_i$ corresponds to:
+\begin{equation}
+    p_i = \bra{i}\hat{\rho}\ket{i} = \hat{\rho}_{ii} \quad \text{(diagonal elements)}
+\end{equation}
+
+The off-diagonal elements $\hat{\rho}_{ij}$ ($i \neq j$) represent \emph{quantum coherences} (superpositions between assets).
+
+\subsection{Lindblad Master Equation}
+
+The \emph{Lindblad equation} describes open quantum systems:
+\begin{equation}
+    \frac{d\hat{\rho}}{dt} = -i[H, \hat{\rho}] + \sum_k \gamma_k \left( L_k \hat{\rho} L_k^\dagger - \frac{1}{2}\{L_k^\dagger L_k, \hat{\rho}\} \right)
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $H$ = Hamiltonian (unitary evolution)
+    \item $L_k$ = Lindblad (jump) operators (dissipation)
+    \item $\gamma_k$ = dissipation rates
+\end{itemize}
+
+\subsection{Classical Limit via Decoherence}
+
+\begin{theorem}[Decoherence Limit]
+In the strong decoherence limit (large dephasing rate), the off-diagonal elements vanish ($\hat{\rho}_{ij} \to 0$ for $i \neq j$), and the diagonal elements satisfy:
+\begin{equation}
+    \frac{dp_i}{dt} = \sum_j \left[ W_{ji} p_j - W_{ij} p_i \right]
+\end{equation}
+which is exactly our classical master equation.
+\end{theorem}
+
+\begin{proof}[Sketch]
+\begin{enumerate}
+    \item Set $H = \text{diag}(\rho_1, \ldots, \rho_N)$ (risk as ``energy'')
+    \item Use jump operators $L_{ij} = \ket{i}\bra{j}$ (transitions between assets)
+    \item Add pure dephasing $L_i = \ket{i}\bra{i}$ with large rate
+    \item The dephasing rapidly kills coherences: $\hat{\rho}_{ij} \to 0$
+    \item The diagonal dynamics reduce to the classical master equation
+\end{enumerate}
+\end{proof}
+
+\subsection{Physical Interpretation}
+
+\begin{tcolorbox}[title=Why Classical Weights Are Correct]
+\begin{itemize}
+    \item The ``market environment'' acts as a thermal bath, continuously measuring the portfolio
+    \item This measurement destroys quantum superpositions (decoherence)
+    \item Only the classical populations $p_i = \hat{\rho}_{ii}$ remain observable
+    \item Capital is fundamentally a \emph{classical} quantity
+\end{itemize}
+\end{tcolorbox}
+
+%==============================================================================
+\section{Algorithm}
+%==============================================================================
+
+\subsection{Single Rebalancing Step}
+
+\begin{algorithm}[H]
+\caption{Master Equation Flow (Single Step)}
+\begin{algorithmic}[1]
+\Require Current weights $\bp$, adjacency $A$, risks $\brho^{\text{eff}}$, temperature $T$, time step $\Delta t$
+\Ensure Updated weights $\bp'$
+
+\State \textbf{Compute transition rates:}
+\For{$i, j \in \{1, \ldots, N\}$, $i \neq j$}
+    \State $W_{ij} \gets A_{ij} \cdot \exp\left( -\frac{\rho_i^{\text{eff}} - \rho_j^{\text{eff}}}{2T} \right)$
+\EndFor
+\State Normalize: $W_{ij} \gets W_{ij} / \sum_k W_{ik}$
+
+\State \textbf{Compute flow:}
+\For{$i \in \{1, \ldots, N\}$}
+    \State $\text{inflow}_i \gets \sum_j W_{ji} p_j$
+    \State $\text{outflow}_i \gets p_i \sum_j W_{ij}$
+    \State $\dot{p}_i \gets \text{inflow}_i - \text{outflow}_i$
+\EndFor
+
+\State \textbf{Euler step:}
+\State $\bp' \gets \bp + \Delta t \cdot \dot{\bp}$
+
+\State \textbf{Project onto simplex:}
+\State $\bp' \gets \text{ProjectSimplex}(\bp')$ \Comment{Ensure $p_i \geq 0$, $\sum_i p_i = 1$}
+
+\State \Return $\bp'$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Dynamic Backtest}
+
+\begin{algorithm}[H]
+\caption{Dynamic Entropy-Regularized Flow}
+\begin{algorithmic}[1]
+\Require Returns data $R$, window size $W$, temperature $T$, blending $\alpha$, rebalance frequency $f$
+\Ensure Weight history $\{\bp^{(t)}\}$
+
+\State Initialize $\bp^{(0)} \gets (1/N, \ldots, 1/N)$
+
+\For{$t = W, W+f, W+2f, \ldots$}
+    \State \textbf{Step 1: Estimate covariance}
+    \State $\bSigma^{(t)} \gets \text{Cov}(R_{t-W:t})$
+    \State $\sigma_i^{(t)} \gets \sqrt{\Sigma_{ii}^{(t)}}$
+    
+    \State \textbf{Step 2: Build/update HRP tree}
+    \State $\text{Corr}^{(t)} \gets$ correlation matrix from $\bSigma^{(t)}$
+    \State $\mathcal{T}^{(t)} \gets \text{HierarchicalClustering}(\text{Corr}^{(t)})$
+    \State $A^{(t)} \gets \text{TreeAdjacency}(\mathcal{T}^{(t)})$
+    
+    \State \textbf{Step 3: Compute hierarchical risks}
+    \State $\rho_{\text{cluster}}^{(t)} \gets \text{PropagateClusterRisks}(\mathcal{T}^{(t)}, \bSigma^{(t)})$
+    \State $\rho_i^{\text{eff},(t)} \gets \alpha \cdot \sigma_i^{(t)} + (1-\alpha) \cdot \rho_{\text{cluster},i}^{(t)}$
+    
+    \State \textbf{Step 4: Run master equation to equilibrium}
+    \State $\bp^{(t)} \gets \bp^{(t-f)}$ \Comment{Start from previous allocation}
+    \While{not converged}
+        \State $\bp^{(t)} \gets \text{MasterEquationStep}(\bp^{(t)}, A^{(t)}, \brho^{\text{eff},(t)}, T)$
+    \EndWhile
+    
+    \State Store $\bp^{(t)}$
+\EndFor
+
+\State \Return $\{\bp^{(t)}\}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Simplex Projection}
+
+\begin{algorithm}[H]
+\caption{ProjectSimplex (Duchi et al.)}
+\begin{algorithmic}[1]
+\Require Vector $\mathbf{v} \in \R^N$
+\Ensure $\bp \in \Delta^{N-1}$ (probability simplex)
+
+\State Sort $\mathbf{v}$ descending: $u_1 \geq u_2 \geq \cdots \geq u_N$
+\State $\rho \gets \max\left\{ j : u_j + \frac{1}{j}\left(1 - \sum_{k=1}^j u_k\right) > 0 \right\}$
+\State $\theta \gets \frac{1}{\rho}\left(\sum_{k=1}^\rho u_k - 1\right)$
+\State $p_i \gets \max(v_i - \theta, 0)$
+
+\State \Return $\bp$
+\end{algorithmic}
+\end{algorithm}
+
+%==============================================================================
+\section{Diagnostics}
+%==============================================================================
+
+\subsection{Shannon Entropy}
+\begin{equation}
+    S(\bp) = -\sum_{i=1}^N p_i \log p_i \in [0, \log N]
+\end{equation}
+
+\subsection{Herfindahl-Hirschman Index}
+\begin{equation}
+    \text{HHI}(\bp) = \sum_{i=1}^N p_i^2 \in [1/N, 1]
+\end{equation}
+
+\subsection{Effective Number of Assets}
+\begin{equation}
+    N_{\text{eff}} = \frac{1}{\text{HHI}} = \frac{1}{\sum_i p_i^2}
+\end{equation}
+
+\subsection{Free Energy}
+\begin{equation}
+    F(\bp) = \sum_i p_i \rho_i^{\text{eff}} + T \sum_i p_i \log p_i
+\end{equation}
+Should decrease monotonically during flow.
+
+%==============================================================================
+\section{Comparison with Other Methods}
+%==============================================================================
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Objective} & \textbf{Temperature} & \textbf{Stability} & \textbf{Diversification} \\
+\midrule
+Markowitz & $\min \bw^\top \bSigma \bw$ & $T = 0$ & Poor & Low \\
+HRP & Heuristic & $T \approx 0$ & Good & Medium \\
+Equal Weight & None & $T = \infty$ & Perfect & Maximum \\
+\textbf{Entropy Flow} & $\min F(\bp)$ & \textbf{Tunable} & \textbf{Good} & \textbf{Tunable} \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of portfolio allocation methods}
+\end{table}
+
+\subsection{When Entropy Flow Reduces to HRP}
+
+\begin{enumerate}
+    \item $T \to 0$ and $\alpha \to 0$: Zero temperature, pure hierarchical risk
+    \item Instant equilibration: No memory between rebalances
+    \item Complete graph: No tree structure constraint
+\end{enumerate}
+
+%==============================================================================
+\section{Summary}
+%==============================================================================
+
+\begin{tcolorbox}[title=Key Equations]
+\textbf{Free Energy:}
+\begin{equation*}
+    F(\bp) = \sum_i p_i \rho_i^{\text{eff}} + T \sum_i p_i \log p_i
+\end{equation*}
+
+\textbf{Hierarchical Risk:}
+\begin{equation*}
+    \rho_i^{\text{eff}} = \alpha \sigma_i + (1-\alpha) \rho_{\text{cluster}}(i)
+\end{equation*}
+
+\textbf{Master Equation:}
+\begin{equation*}
+    \frac{\partial p_i}{\partial t} = \sum_j \left[ W_{ji} p_j - W_{ij} p_i \right]
+\end{equation*}
+
+\textbf{Transition Rates:}
+\begin{equation*}
+    W_{ij} = A_{ij} \exp\left( -\frac{\rho_i^{\text{eff}} - \rho_j^{\text{eff}}}{2T} \right)
+\end{equation*}
+
+\textbf{Gibbs Equilibrium:}
+\begin{equation*}
+    p_i^* \propto \exp\left( -\rho_i^{\text{eff}} / T \right)
+\end{equation*}
+\end{tcolorbox}
+
+\subsection{Key Parameters}
+
+\begin{itemize}
+    \item \textbf{Temperature $T$}: Controls risk vs. entropy tradeoff. Recommended: $T \sim \text{median}(\sigma)$
+    \item \textbf{Blending $\alpha$}: Controls local vs. hierarchical risk. Recommended: $\alpha = 0.5$
+    \item \textbf{Window $W$}: Rolling estimation window. Typical: 60-120 days
+    \item \textbf{Rebalance frequency $f$}: How often to update. Typical: weekly
+\end{itemize}
+
+%==============================================================================
+\section*{References}
+%==============================================================================
+
+\begin{enumerate}
+    \item Otto, F. (2001). ``The geometry of dissipative evolution equations: the porous medium equation.'' \textit{Comm. PDE}, 26(1-2), 101-174.
+    \item Cuturi, M. (2013). ``Sinkhorn distances: Lightspeed computation of optimal transport.'' \textit{NeurIPS}.
+    \item López de Prado, M. (2016). ``Building diversified portfolios that outperform out-of-sample.'' \textit{J. Portfolio Management}, 42(4), 59-69.
+    \item Lindblad, G. (1976). ``On the generators of quantum dynamical semigroups.'' \textit{Comm. Math. Phys.}, 48(2), 119-130.
+    \item Jordan, R., Kinderlehrer, D., \& Otto, F. (1998). ``The variational formulation of the Fokker-Planck equation.'' \textit{SIAM J. Math. Anal.}, 29(1), 1-17.
+\end{enumerate}
+
+\end{document}

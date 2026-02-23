@@ -1,0 +1,78 @@
+\contentsline {section}{\numberline {1}Introduction and Motivation}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Road Map of this Document}{3}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Mathematical Background}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The Classical XY Model}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Fourier--Bessel Expansion}{4}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Applying the Expansion to the XY Hamiltonian}{5}{subsubsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.3}Hierarchical Clustering and Ward's Method}{5}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Poincar\'{e} Disk Model of Hyperbolic Geometry}{6}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Tensor Network Contraction on a Tree}{6}{subsection.2.5}%
+\contentsline {paragraph}{Bottom-up pass (contraction).}{6}{subsection.2.5}%
+\contentsline {paragraph}{Top-down pass (environment).}{6}{equation.18}%
+\contentsline {paragraph}{Single-site marginals.}{6}{equation.19}%
+\contentsline {subsection}{\numberline {2.6}From Marginals to Portfolio Weights}{7}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Hyperparameters, Constants, and Market Definitions}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Global Hyperparameters}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Training and Testing Periods}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Market Ticker Definitions}{8}{subsection.3.3}%
+\contentsline {section}{\numberline {4}The \texttt {TreeNode} Data Structure}{8}{section.4}%
+\contentsline {section}{\numberline {5}The \texttt {TensorNetworkXY} Class}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Constructor: \texttt {\_\_init\_\_}}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Bessel Coefficient Computation: \texttt {\_bessel\_coeffs}}{10}{subsection.5.2}%
+\contentsline {paragraph}{What it computes.}{10}{lstnumber.5.11}%
+\contentsline {paragraph}{How it works.}{10}{lstnumber.5.11}%
+\contentsline {subsection}{\numberline {5.3}Building the Tree: \texttt {build\_from\_data}}{10}{subsection.5.3}%
+\contentsline {paragraph}{Step-by-step logic:}{11}{lstnumber.6.52}%
+\contentsline {subsection}{\numberline {5.4}Poincar\'{e} Disk Embedding: \texttt {\_embed\_poincare}}{12}{subsection.5.4}%
+\contentsline {paragraph}{Algorithm.}{13}{lstnumber.7.25}%
+\contentsline {subsection}{\numberline {5.5}Hyperbolic Distance: \texttt {\_hyperbolic\_distance}}{13}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Depth Computation: \texttt {\_compute\_depths}}{13}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}Tensor Initialisation: \texttt {initialize\_tensors}}{14}{subsection.5.7}%
+\contentsline {paragraph}{Leaf tensor.}{14}{lstnumber.10.29}%
+\contentsline {paragraph}{Root tensor.}{14}{equation.26}%
+\contentsline {paragraph}{Internal node tensor.}{15}{equation.27}%
+\contentsline {section}{\numberline {6}The \texttt {TNContractor} Class}{15}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Constructor}{15}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Bottom-Up Contraction: \texttt {contract}}{15}{subsection.6.2}%
+\contentsline {paragraph}{Algorithm.}{15}{lstnumber.12.9}%
+\contentsline {subsection}{\numberline {6.3}Node Contraction: \texttt {\_contract\_node}}{16}{subsection.6.3}%
+\contentsline {paragraph}{Leaf node:}{16}{lstnumber.13.26}%
+\contentsline {paragraph}{Internal node (non-root):}{16}{lstnumber.13.26}%
+\contentsline {paragraph}{Root node:}{16}{equation.29}%
+\contentsline {subsection}{\numberline {6.4}Padding/Trimming: \texttt {\_pad}}{16}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Top-Down Environment: \texttt {compute\_environment}}{17}{subsection.6.5}%
+\contentsline {paragraph}{Algorithm.}{17}{lstnumber.15.7}%
+\contentsline {subsection}{\numberline {6.6}Environment Push: \texttt {\_push\_env}}{17}{subsection.6.6}%
+\contentsline {paragraph}{Root case:}{18}{lstnumber.16.21}%
+\contentsline {paragraph}{Non-root case:}{18}{equation.31}%
+\contentsline {subsection}{\numberline {6.7}Marginal Computation: \texttt {get\_marginals}}{18}{subsection.6.7}%
+\contentsline {section}{\numberline {7}The \texttt {TNPortfolioOptimizer} Class}{18}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Constructor and \texttt {optimize} Method}{18}{subsection.7.1}%
+\contentsline {paragraph}{Pipeline for each temperature $T$:}{19}{lstnumber.18.45}%
+\contentsline {subsection}{\numberline {7.2}Weight Extraction: \texttt {\_extract\_weights}}{20}{subsection.7.2}%
+\contentsline {paragraph}{Step 1: Angular distribution reconstruction.}{20}{lstnumber.19.36}%
+\contentsline {paragraph}{Step 2: Circular mean angle.}{21}{equation.34}%
+\contentsline {paragraph}{Step 3: Softmax weights.}{21}{equation.35}%
+\contentsline {section}{\numberline {8}Data Loading and Synthetic Fallback}{21}{section.8}%
+\contentsline {subsection}{\numberline {8.1}\texttt {download\_market\_data}}{21}{subsection.8.1}%
+\contentsline {paragraph}{Key points:}{22}{lstnumber.20.18}%
+\contentsline {subsection}{\numberline {8.2}\texttt {generate\_synthetic\_data}}{22}{subsection.8.2}%
+\contentsline {paragraph}{Synthetic model:}{22}{lstnumber.21.25}%
+\contentsline {section}{\numberline {9}Analysis Pipeline and Visualisation}{23}{section.9}%
+\contentsline {subsection}{\numberline {9.1}\texttt {analyze\_market}: Single-Market Analysis}{23}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}\texttt {analyze\_mixed\_global\_portfolio}: Cross-Market Analysis}{24}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Synthetic Mixed Data: \texttt {generate\_synthetic\_mixed\_data}}{24}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Summary Report: \texttt {save\_summary\_report}}{24}{subsection.9.4}%
+\contentsline {section}{\numberline {10}The \texttt {main()} Entry Point}{25}{section.10}%
+\contentsline {section}{\numberline {11}Computational Complexity Analysis}{25}{section.11}%
+\contentsline {section}{\numberline {12}Key Theoretical Connections and Insights}{26}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Temperature as a Risk Aversion Parameter}{26}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Free Energy as a Risk-Adjusted Objective}{26}{subsection.12.2}%
+\contentsline {subsection}{\numberline {12.3}Tensor Networks and Belief Propagation}{26}{subsection.12.3}%
+\contentsline {subsection}{\numberline {12.4}Hyperbolic Geometry and Financial Hierarchies}{27}{subsection.12.4}%
+\contentsline {section}{\numberline {13}Complete Workflow Flowchart}{27}{section.13}%
+\contentsline {section}{\numberline {14}Tensor Network Contraction Diagram}{29}{section.14}%
+\contentsline {section}{\numberline {15}Summary of All Code Components}{30}{section.15}%
+\contentsline {section}{\numberline {A}Modified Bessel Functions: Properties and Asymptotics}{30}{appendix.A}%
+\contentsline {section}{\numberline {B}Ward's Linkage: Formal Definition}{31}{appendix.B}%
+\contentsline {section}{\numberline {C}Poincar\'{e} Disk: Curvature and Volume Growth}{31}{appendix.C}%

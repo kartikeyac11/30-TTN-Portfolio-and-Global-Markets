@@ -1,0 +1,73 @@
+{
+  "system": "3D Particle in a Box",
+  "device": "cuda",
+  "avg_energy_abs_error": 0.7040361166000366,
+  "avg_fidelity": 0.7407146245241165,
+  "avg_state_fidelity": 0.6538045256541712,
+  "avg_manifold_fidelity": 0.7407146245241165,
+  "state_rows": [
+    {
+      "level": 1.0,
+      "learned_energy": 14.976990699768066,
+      "exact_energy": 14.80440616607666,
+      "abs_energy_error": 0.17258453369140625,
+      "fidelity": 0.9920073747634888
+    },
+    {
+      "level": 2.0,
+      "learned_energy": 30.61182975769043,
+      "exact_energy": 29.60881233215332,
+      "abs_energy_error": 1.0030174255371094,
+      "fidelity": 5.1334263844182715e-05
+    },
+    {
+      "level": 3.0,
+      "learned_energy": 30.545318603515625,
+      "exact_energy": 29.60881233215332,
+      "abs_energy_error": 0.9365062713623047,
+      "fidelity": 0.9693548679351807
+    }
+  ],
+  "manifold_rows": [
+    {
+      "levels": "1",
+      "multiplicity": 1,
+      "learned_energy_mean": 14.976990699768066,
+      "exact_energy_mean": 14.80440616607666,
+      "abs_energy_error_mean": 0.17258453369140625,
+      "manifold_fidelity": 0.9920074939727783
+    },
+    {
+      "levels": "2,3",
+      "multiplicity": 2,
+      "learned_energy_mean": 30.578575134277344,
+      "exact_energy_mean": 29.60881233215332,
+      "abs_energy_error_mean": 0.969761848449707,
+      "manifold_fidelity": 0.4894217550754547
+    }
+  ],
+  "degeneracy_groups": [
+    [
+      0
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "state_alignment": [
+    0,
+    1,
+    2
+  ],
+  "learned_energies_raw": [
+    14.976990699768066,
+    30.61182975769043,
+    30.545318603515625
+  ],
+  "exact_energies_raw": [
+    14.80440616607666,
+    29.60881233215332,
+    29.60881233215332
+  ]
+}

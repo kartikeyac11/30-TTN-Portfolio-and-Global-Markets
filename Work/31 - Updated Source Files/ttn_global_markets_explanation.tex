@@ -1,0 +1,1774 @@
+\documentclass[12pt, a4paper]{article}
+
+% ──────────────────────────────────────────────────────────────
+% PACKAGES
+% ──────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{physics}       % for \bra, \ket, \Tr, etc.
+\usepackage{bbm}           % for \mathbbm{1}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, decorations.pathreplacing, fit, backgrounds}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+
+% ──────────────────────────────────────────────────────────────
+% STYLE
+% ──────────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=green!50!black,
+    urlcolor=blue!60!black
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small TTN Global Markets -- Technical Explanation}
+\fancyhead[R]{\small\thepage}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{blue!70!black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue!50!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{blue!40!black}}{\thesubsubsection}{1em}{}
+
+% ──────────────────────────────────────────────────────────────
+% CODE LISTING STYLE
+% ──────────────────────────────────────────────────────────────
+\definecolor{codebg}{HTML}{F7F7F7}
+\definecolor{codecomment}{HTML}{6A737D}
+\definecolor{codekeyword}{HTML}{D73A49}
+\definecolor{codestring}{HTML}{032F62}
+\definecolor{codenumber}{HTML}{005CC5}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekeyword}\bfseries,
+    stringstyle=\color{codestring},
+    commentstyle=\color{codecomment}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{gray!30},
+    breaklines=true,
+    breakatwhitespace=false,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b,
+    xleftmargin=2em,
+    framexleftmargin=1.5em,
+    columns=fullflexible,
+    morekeywords={self, True, False, None, as, with},
+    literate={*}{{\char42}}1
+}
+\lstset{style=pythonstyle}
+
+% ──────────────────────────────────────────────────────────────
+% ENVIRONMENTS
+% ──────────────────────────────────────────────────────────────
+\newtheorem{definition}{Definition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newtcolorbox{keypoint}[1][]{
+    colback=blue!5!white,
+    colframe=blue!60!black,
+    fonttitle=\bfseries,
+    title={Key Point},
+    #1
+}
+
+\newtcolorbox{mathbox}[1][]{
+    colback=green!3!white,
+    colframe=green!50!black,
+    fonttitle=\bfseries,
+    title={Mathematical Detail},
+    #1
+}
+
+\newtcolorbox{warningbox}[1][]{
+    colback=red!5!white,
+    colframe=red!60!black,
+    fonttitle=\bfseries,
+    title={Important Note},
+    #1
+}
+
+% ──────────────────────────────────────────────────────────────
+\begin{document}
+
+% ──────────────────────────────────────────────────────────────
+% TITLE PAGE
+% ──────────────────────────────────────────────────────────────
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\Huge\bfseries\color{blue!70!black}
+Tensor Network Portfolio Optimization\\[0.3cm]
+for Global Markets}\\[1.5cm]
+
+{\Large\itshape A Comprehensive Technical Explanation of\\[0.2cm]
+\texttt{ttn\_global\_markets.py}}\\[2cm]
+
+{\large
+XY Model $\times$ Fourier--Bessel Expansion $\times$ HOTRG Contraction\\[0.3cm]
+on the Poincar\'{e} Disk}\\[2cm]
+
+\begin{tikzpicture}
+    \draw[thick] (0,0) circle (2cm);
+    \foreach \i in {0,...,7}{
+        \pgfmathsetmacro{\angle}{45*\i}
+        \pgfmathsetmacro{\r}{0.8+0.4*rand}
+        \fill[blue!60!black] ({\r*cos(\angle)},{\r*sin(\angle)}) circle (3pt);
+    }
+    \fill[red!70!black] (0,0) circle (4pt);
+    \node[below] at (0,-2.3) {\small Poincar\'{e} disk embedding};
+\end{tikzpicture}
+
+\vfill
+
+{\large\today}
+
+\end{titlepage}
+
+% ──────────────────────────────────────────────────────────────
+% TABLE OF CONTENTS
+% ──────────────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 1: INTRODUCTION
+% ██████████████████████████████████████████████████████████████
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+This document provides a complete, piece-by-piece technical explanation of the Python module \texttt{ttn\_global\_markets.py}.  The code implements a \emph{tensor network} (TN) approach to portfolio optimisation inspired by statistical-mechanics models of interacting spins---specifically the \textbf{classical XY model} on a tree graph.  The key intellectual ingredients are:
+
+\begin{enumerate}[label=(\roman*)]
+    \item \textbf{Classical XY model on a tree:} Each financial asset $i$ is associated with a planar angle $\theta_i\in[0,2\pi)$.  Pairwise couplings $J_{ij}$ encode correlations; external fields $h_i$ encode expected returns.
+    \item \textbf{Fourier (Bessel) mode expansion:} The continuous angle is discretised via a truncated Fourier basis $\{e^{in\theta}\}_{n=-N}^{N}$.  Boltzmann weights $e^{\beta J\cos\theta}$ factorise into products of modified Bessel functions $I_n(\beta J)$.
+    \item \textbf{Hierarchical tree structure from Ward clustering:} Assets are organised into a binary tree using agglomerative (Ward) clustering on correlation-derived distances.
+    \item \textbf{Poincar\'{e} disk embedding:} The dendrogram is embedded into the hyperbolic plane (Poincar\'{e} disk model) to obtain coupling strengths that respect the natural geometry of hierarchical data.
+    \item \textbf{Bottom-up contraction and top-down environment:} The partition function $Z$ is computed exactly (up to the Fourier truncation) by contracting tensors leaf-to-root, and single-site marginals are computed via a top-down environment pass.
+    \item \textbf{Free-energy portfolio weights:} Portfolio weights are extracted from the single-site marginal distributions via a softmax-like map controlled by the inverse temperature $\beta = 1/T$.
+\end{enumerate}
+
+The code is applied to \textbf{eight global equity markets}: S\&P\,500 (USA), FTSE\,100 (UK), DAX\,40 (Germany), Nikkei\,225 (Japan), Hang Seng (Hong Kong), Nifty\,50 (India), CAC\,40 (France), and ASX\,50 (Australia), with an additional ``mixed global portfolio'' that samples assets across all markets.
+
+\subsection{Road Map of this Document}
+
+\Cref{sec:math} lays out the mathematical foundations.  \Cref{sec:hyperparams} discusses hyperparameters and data definitions.  \Cref{sec:treenode,sec:tnxy,sec:contractor,sec:optimizer} walk through every class and method in the code.  \Cref{sec:data} covers data loading.  \Cref{sec:analysis} covers the analysis pipeline and visualisation.  \Cref{sec:main} describes the \texttt{main()} entry point.  Finally, \Cref{sec:flowchart} presents a complete workflow flowchart.
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 2: MATHEMATICAL BACKGROUND
+% ██████████████████████████████████████████████████████████████
+\section{Mathematical Background}
+\label{sec:math}
+
+\subsection{The Classical XY Model}
+\label{sec:xy}
+
+The classical XY model assigns a unit-length planar spin $\mathbf{s}_i = (\cos\theta_i, \sin\theta_i)$ to each site $i$ of a graph $G=(V,E)$.  The Hamiltonian is
+\begin{equation}
+    \mathcal{H}[\{\theta_i\}] \;=\; -\sum_{(i,j)\in E} J_{ij}\,\cos(\theta_i - \theta_j) \;-\; \sum_{i\in V} h_i\,\cos(\theta_i - \phi),
+    \label{eq:xy_hamiltonian}
+\end{equation}
+where $J_{ij}>0$ is the \emph{coupling} (favouring alignment), $h_i$ is an \emph{external field} (favouring direction $\phi$), and $\phi$ is a global reference direction.  In the code, $\phi = 0$.
+
+The \textbf{partition function} at inverse temperature $\beta = 1/T$ is
+\begin{equation}
+    Z \;=\; \int_0^{2\pi}\!\!\cdots\!\!\int_0^{2\pi}
+    \prod_{i} \frac{d\theta_i}{2\pi}\;
+    \exp\!\bigl(-\beta\,\mathcal{H}[\{\theta_i\}]\bigr).
+    \label{eq:partition}
+\end{equation}
+
+\begin{keypoint}
+In the portfolio context:
+\begin{itemize}
+    \item $\theta_i$ represents the ``investment direction'' of asset $i$.
+    \item $J_{ij}$ encodes the correlation strength between assets $i$ and $j$.
+    \item $h_i$ encodes the normalised expected return of asset $i$.
+    \item The temperature $T$ interpolates between a concentrated (low-$T$, exploitative) portfolio and a diversified (high-$T$, exploratory) portfolio.
+    \item The free energy $F = -T\ln Z$ plays the role of a risk-adjusted objective.
+\end{itemize}
+\end{keypoint}
+
+\subsection{Fourier--Bessel Expansion}
+\label{sec:fourier_bessel}
+
+The key identity that makes the XY model amenable to tensor-network methods is the \textbf{Fourier expansion of the Boltzmann weight}:
+\begin{equation}
+    \exp\!\bigl(\beta J\cos\theta\bigr)
+    \;=\;
+    \sum_{n=-\infty}^{\infty} I_n(\beta J)\,e^{in\theta},
+    \label{eq:bessel_expansion}
+\end{equation}
+where $I_n(x)$ is the \textbf{modified Bessel function of the first kind} of order $n$.  Key properties:
+\begin{align}
+    I_n(x) &= I_{-n}(x) \quad \text{(symmetry)}, \label{eq:bessel_symmetry}\\
+    I_n(x) &\geq 0 \quad \text{for } x\geq 0, \label{eq:bessel_positivity}\\
+    I_n(x) &\sim \frac{1}{\sqrt{2\pi x}}\,e^x \quad \text{as } x\to\infty. \label{eq:bessel_asymptotic}
+\end{align}
+
+\begin{mathbox}
+In the code, this expansion is truncated at $|n|\leq N_{\max}$, giving $D = 2N_{\max}+1$ Fourier modes.  With $N_{\max}=8$, $D=17$.  The Bessel coefficients are computed by \texttt{scipy.special.iv} (the function $I_\nu(x)$ for real $\nu$ and $x$).
+\end{mathbox}
+
+\subsubsection{Applying the Expansion to the XY Hamiltonian}
+
+For a bond $(i,j)$ with coupling $J_{ij}$:
+\begin{equation}
+    \exp\!\bigl(\beta J_{ij}\cos(\theta_i-\theta_j)\bigr)
+    = \sum_{n=-N}^{N} I_n(\beta J_{ij})\,e^{in(\theta_i-\theta_j)}
+    = \sum_{n} I_n(\beta J_{ij})\,e^{in\theta_i}\,e^{-in\theta_j}.
+\end{equation}
+
+After integrating out all angles on a tree graph, the partition function becomes a \textbf{contraction of tensors} in the Fourier-mode indices $\{n_i\}$.
+
+For a \textbf{leaf node} $i$ with parent coupling $J$ and external field $h$:
+\begin{equation}
+    T_i[n] = I_n(\beta J)\cdot I_n(\beta h).
+    \label{eq:leaf_tensor}
+\end{equation}
+
+For an \textbf{internal node} with parent-mode index $n_p$, left-child mode $n_l$, and right-child mode $n_r$, the conservation of Fourier modes imposes:
+\begin{equation}
+    n_p + n_l + n_r = 0
+    \quad\Longrightarrow\quad
+    n_r = -n_p - n_l.
+    \label{eq:mode_conservation}
+\end{equation}
+The tensor is:
+\begin{equation}
+    T_{\text{int}}[n_p, n_l, n_r] = 
+    \begin{cases}
+        I_{n_p}(\beta J_p)\cdot I_{n_l}(\beta J_l)\cdot I_{n_r}(\beta J_r), & \text{if } n_p+n_l+n_r=0,\\
+        0, & \text{otherwise.}
+    \end{cases}
+    \label{eq:internal_tensor}
+\end{equation}
+
+For the \textbf{root node} (no parent), conservation gives $n_l + n_r = 0$, hence:
+\begin{equation}
+    T_{\text{root}}[n_l, n_r] = 
+    \begin{cases}
+        I_{n_l}(\beta J_l)\cdot I_{n_r}(\beta J_r), & \text{if } n_l = -n_r,\\
+        0, & \text{otherwise.}
+    \end{cases}
+    \label{eq:root_tensor}
+\end{equation}
+
+% --- RMT SECTION ADDED ---
+\subsection{Random Matrix Theory Covariance Cleaning}
+\label{sec:rmt}
+
+In practice, the sample correlation matrix $\hat{\rho}$ estimated from $T$ observations of $N$ assets is contaminated by estimation noise.  When $N$ and $T$ are of comparable magnitude (as is typical in portfolio optimisation), a significant fraction of the eigenvalues of $\hat{\rho}$ are pure noise artefacts.  \textbf{Random Matrix Theory} (RMT) provides a principled way to separate signal from noise.
+
+\subsubsection{The Mar\v{c}enko--Pastur Law}
+
+Consider an $N\times T$ matrix $X$ of i.i.d.\ standard normal entries, and form the sample covariance $W = \frac{1}{T}XX^\top$.  In the limit $N,T\to\infty$ with the ratio
+\begin{equation}
+    q = \frac{N}{T}
+    \label{eq:q_ratio}
+\end{equation}
+held fixed ($0 < q \leq 1$), the eigenvalue density of $W$ converges to the \textbf{Mar\v{c}enko--Pastur distribution}:
+\begin{equation}
+    \rho_{\mathrm{MP}}(\lambda) = \frac{1}{2\pi q}\,\frac{\sqrt{(\lambda_+ - \lambda)(\lambda - \lambda_-)}}{\lambda}\,\mathbf{1}_{[\lambda_-,\,\lambda_+]}(\lambda),
+    \label{eq:mp_density}
+\end{equation}
+where the \textbf{MP bounds} are
+\begin{equation}
+    \lambda_{\pm} = \left(1 \pm \sqrt{q}\right)^2.
+    \label{eq:mp_bounds}
+\end{equation}
+
+\begin{keypoint}
+Any eigenvalue of the sample correlation matrix that falls within $[\lambda_-, \lambda_+]$ is statistically indistinguishable from pure noise.  Only eigenvalues \emph{above} $\lambda_+$ carry genuine signal about the correlation structure.
+\end{keypoint}
+
+\subsubsection{Eigenvalue Clipping Procedure}
+
+Given the sample correlation matrix $\hat{\rho}$ with spectral decomposition $\hat{\rho} = V\Lambda V^\top$:
+
+\begin{enumerate}
+    \item Compute the ratio $q = N/T$ and the MP bounds $\lambda_\pm$.
+    \item Identify the set of \emph{noise eigenvalues}: $\mathcal{N} = \{i : \lambda_- \leq \lambda_i \leq \lambda_+\}$.
+    \item Replace each noise eigenvalue by the average of all noise eigenvalues:
+    \begin{equation}
+        \tilde{\lambda}_i = \begin{cases}
+            \lambda_i, & i \notin \mathcal{N}, \\[4pt]
+            \displaystyle\frac{1}{|\mathcal{N}|}\sum_{j\in\mathcal{N}} \lambda_j, & i \in \mathcal{N}.
+        \end{cases}
+        \label{eq:eigenvalue_clipping}
+    \end{equation}
+    \item Reconstruct the cleaned matrix: $\tilde{\rho} = V\,\mathrm{diag}(\tilde{\lambda})\,V^\top$.
+    \item Re-normalise the diagonal to unity: $\tilde{\rho}_{ij} \leftarrow \tilde{\rho}_{ij}/\sqrt{\tilde{\rho}_{ii}\,\tilde{\rho}_{jj}}$.
+\end{enumerate}
+
+\begin{lstlisting}[caption={RMT cleaning function (added to code)}]
+def rmt_clean_correlation(corr, T_samples):
+    N = corr.shape[0]
+    q = N / T_samples
+    lambda_minus = (1 - np.sqrt(q))**2
+    lambda_plus  = (1 + np.sqrt(q))**2
+    
+    eigenvalues, eigenvectors = np.linalg.eigh(corr)
+    noise_mask = (eigenvalues >= lambda_minus) & \
+                 (eigenvalues <= lambda_plus)
+    if noise_mask.any():
+        eigenvalues[noise_mask] = eigenvalues[noise_mask].mean()
+    eigenvalues = np.maximum(eigenvalues, 1e-10)
+    
+    corr_clean = eigenvectors @ np.diag(eigenvalues) \
+                 @ eigenvectors.T
+    # Re-normalise diagonal to 1
+    d = np.sqrt(np.diag(corr_clean))
+    corr_clean = corr_clean / np.outer(d, d)
+    return corr_clean
+\end{lstlisting}
+
+\subsubsection{Justification for Tensor-Network Geometry}
+
+The RMT cleaning step is crucial for the tensor-network pipeline because:
+
+\begin{itemize}
+    \item \textbf{Distance metric integrity:} The correlation-based distance $d_{ij} = \sqrt{(1-\rho_{ij})/2}$ is sensitive to noise in off-diagonal entries.  Noisy eigenvalues inflate spurious correlations, distorting the distance matrix and hence the Ward dendrogram.
+
+    \item \textbf{Hyperbolic embedding fidelity:} The Poincar\'{e} disk embedding converts dendrogram distances into coupling strengths $J = e^{-\alpha d_{\mathbb{H}}}$.  Noise-induced distortions in the tree propagate exponentially through the hyperbolic metric, amplifying their effect on the tensor network's Boltzmann weights.
+
+    \item \textbf{Coupling regularisation:} By removing noise eigenvalues, the cleaned correlation matrix yields a dendrogram that better reflects the \emph{true} hierarchical structure of the market.  This produces more meaningful couplings $J_{ij}$ and hence more reliable portfolio weights.
+\end{itemize}
+
+\begin{mathbox}[title={Typical Values}]
+For $N=30$ assets and $T=500$ trading days: $q = 0.06$, $\lambda_- \approx 0.52$, $\lambda_+ \approx 1.55$.  Thus, eigenvalues between $0.52$ and $1.55$ are classified as noise.  For the mixed global portfolio with $N=40$: $q=0.08$, $\lambda_- \approx 0.44$, $\lambda_+ \approx 1.63$---a wider noise band, reflecting the greater difficulty of estimating a larger correlation matrix from the same number of observations.
+\end{mathbox}
+% --- END RMT SECTION ---
+
+
+\subsection{Hierarchical Clustering and Ward's Method}
+\label{sec:ward}
+
+Given an $N\times N$ correlation matrix $\rho$, a \emph{distance metric} is defined as
+\begin{equation}
+    d_{ij} = \sqrt{\frac{1 - \rho_{ij}}{2}},
+    \label{eq:corr_distance}
+\end{equation}
+which satisfies $d_{ij}\in[0,1]$: perfectly correlated assets have $d=0$, uncorrelated assets have $d=1/\sqrt{2}$, and perfectly anti-correlated assets have $d=1$.
+
+\textbf{Ward's method} (minimum variance clustering) constructs a dendrogram by iteratively merging the pair of clusters that minimises the total within-cluster variance:
+\begin{equation}
+    \Delta(A,B) = \frac{|A|\cdot|B|}{|A|+|B|}\,\|\bar{d}_A - \bar{d}_B\|^2,
+\end{equation}
+where $|A|$ is the cluster size and $\bar{d}_A$ is the centroid.  The result is a binary tree (dendrogram) that respects the hierarchical correlation structure of the assets.
+
+\subsection{Poincar\'{e} Disk Model of Hyperbolic Geometry}
+\label{sec:poincare}
+
+The \textbf{Poincar\'{e} disk} $\mathbb{D} = \{z\in\mathbb{C} : |z|<1\}$ is a model of 2D hyperbolic space with the Riemannian metric
+\begin{equation}
+    ds^2 = \frac{4(dx^2+dy^2)}{(1-|z|^2)^2}, \qquad z = x+iy.
+    \label{eq:poincare_metric}
+\end{equation}
+
+The \textbf{hyperbolic distance} between two points $z_1, z_2 \in \mathbb{D}$ is
+\begin{equation}
+    d_{\mathbb{H}}(z_1, z_2) = \operatorname{arccosh}\!\left(1 + \frac{2|z_1 - z_2|^2}{(1-|z_1|^2)(1-|z_2|^2)}\right).
+    \label{eq:hyp_distance}
+\end{equation}
+
+\begin{keypoint}
+Hyperbolic space is especially suited for tree-like data because the volume of a ball of radius $r$ grows \emph{exponentially} ($\sim e^r$), matching the exponential growth of nodes in a tree.  By embedding the dendrogram into the Poincar\'{e} disk, one obtains coupling strengths
+\begin{equation}
+    J_{ij} = \exp\!\bigl(-\alpha\,d_{\mathbb{H}}(z_i, z_j)\bigr)
+    \label{eq:coupling_from_hyp}
+\end{equation}
+that decay exponentially with hyperbolic distance. Here $\alpha$ is a hyperparameter controlling the decay rate.
+\end{keypoint}
+
+\subsection{Tensor Network Contraction on a Tree}
+\label{sec:contraction_math}
+
+On a tree graph, the partition function can be computed \textbf{exactly} (up to the Fourier truncation) in $O(N\cdot D^2)$ time via a two-pass algorithm:
+
+\paragraph{Bottom-up pass (contraction).} Starting from the leaves, each subtree's contribution is ``absorbed'' into its parent.  For an internal node with tensor $T[n_p, n_l, n_r]$ and contracted children $C_l[n_l]$, $C_r[n_r]$:
+\begin{equation}
+    C_{\text{parent}}[n_p] = \sum_{n_l, n_r} T[n_p, n_l, n_r]\,C_l[n_l]\,C_r[n_r].
+    \label{eq:bottom_up}
+\end{equation}
+
+At the root:
+\begin{equation}
+    Z = \sum_{n_l, n_r} T_{\text{root}}[n_l, n_r]\,C_l[n_l]\,C_r[n_r].
+    \label{eq:root_contraction}
+\end{equation}
+
+\paragraph{Top-down pass (environment).} The \emph{environment} tensor $E_i[n_i]$ represents the contribution of everything \emph{except} node $i$'s subtree.  Starting from the root ($E_{\text{root}}=1$), environments are pushed down:
+
+For a child $c$ of parent $p$ with sibling $s$:
+\begin{equation}
+    E_c[n_c] = \sum_{n_p} E_p[n_p] \sum_{n_s} T_p[n_p, n_c, n_s]\,C_s[n_s].
+    \label{eq:top_down}
+\end{equation}
+
+\paragraph{Single-site marginals.} The marginal distribution of site $i$ is:
+\begin{equation}
+    P(n_i) = \frac{1}{Z}\,C_i[n_i]\cdot E_i[n_i].
+    \label{eq:marginal}
+\end{equation}
+
+\subsection{From Marginals to Portfolio Weights}
+\label{sec:weights_math}
+
+Given the marginal distribution $P_i(n)$ for asset $i$, the full angular distribution is reconstructed as:
+\begin{equation}
+    P_i(\theta) = \sum_{n=-N}^{N} P_i(n)\,\cos(n\theta).
+    \label{eq:angular_dist}
+\end{equation}
+
+The \textbf{mean angle} is computed via circular statistics:
+\begin{equation}
+    \bar{\theta}_i = \operatorname{atan2}\!\Bigl(\sum_\theta P_i(\theta)\sin\theta,\;\sum_\theta P_i(\theta)\cos\theta\Bigr).
+    \label{eq:mean_angle}
+\end{equation}
+
+Finally, portfolio weights are assigned via a softmax:
+\begin{equation}
+    w_i = \frac{\exp\!\bigl(\beta\,[\cos(\bar{\theta}_i - \phi) + \bar{r}_i]\bigr)}{\sum_j \exp\!\bigl(\beta\,[\cos(\bar{\theta}_j - \phi) + \bar{r}_j]\bigr)},
+    \label{eq:softmax_weights}
+\end{equation}
+where $\bar{r}_i$ is the normalised expected return.
+
+\begin{keypoint}
+At low temperature ($\beta\to\infty$), the softmax concentrates weight on the single asset with the highest score $\cos(\bar{\theta}_i - \phi) + \bar{r}_i$---this is the ``greedy'' portfolio.  At high temperature ($\beta\to 0$), all weights become equal: $w_i \to 1/N$---this is the equally-weighted portfolio.  Intermediate temperatures produce risk-return tradeoffs analogous to the efficient frontier.
+\end{keypoint}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 3: HYPERPARAMETERS AND CONSTANTS
+% ██████████████████████████████████████████████████████████████
+\section{Hyperparameters, Constants, and Market Definitions}
+\label{sec:hyperparams}
+
+\subsection{Global Hyperparameters}
+
+\begin{lstlisting}[caption={Global hyperparameters (lines 42--46)}]
+ALPHA = 0.5       # Coupling decay
+LAMBDA = 5.0      # Return-seeking strength
+GAMMA = 0.1       # Entropy regularization
+PHI = 0.0         # Reference direction
+\end{lstlisting}
+
+\begin{center}
+\begin{tabular}{llp{8cm}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Role} \\
+\midrule
+$\alpha$ & 0.5 & Controls exponential decay of coupling with hyperbolic distance: $J = e^{-\alpha\,d_{\mathbb{H}}}$. Higher $\alpha$ means more localised correlations. \\
+$\lambda$ & 5.0 & Return-seeking strength (declared but used implicitly through the external field mechanism). \\
+$\gamma$ & 0.1 & Entropy regularisation (declared for the free-energy formulation). \\
+$\phi$ & 0.0 & Reference direction on the unit circle. Assets aligned with $\phi$ receive higher weights. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Training and Testing Periods}
+
+\begin{lstlisting}[caption={Date ranges (lines 48--51)}]
+TRAIN_START = '2023-01-01'
+TRAIN_END   = '2025-01-01'
+TEST_START  = '2025-01-01'
+TEST_END    = '2026-01-01'
+\end{lstlisting}
+
+The training window is two years (Jan 2023--Jan 2025), and the out-of-sample test window is one year (Jan 2025--Jan 2026).  This ensures a genuine forward test: weights are computed on training data only, then evaluated on unseen test data.
+
+\subsection{Market Ticker Definitions}
+
+Lines 56--104 define ticker symbols for eight markets, each with 30 constituents.  The markets and their Yahoo Finance suffixes are:
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{Key} & \textbf{Market} & \textbf{Suffix} & \textbf{Example} \\
+\midrule
+\texttt{SP500} & S\&P 500 (USA) & (none) & \texttt{AAPL} \\
+\texttt{FTSE100} & FTSE 100 (UK) & \texttt{.L} & \texttt{SHEL.L} \\
+\texttt{DAX40} & DAX 40 (Germany) & \texttt{.DE} & \texttt{SAP.DE} \\
+\texttt{NIKKEI225} & Nikkei 225 (Japan) & \texttt{.T} & \texttt{7203.T} \\
+\texttt{HANGSENG} & Hang Seng (HK) & \texttt{.HK} & \texttt{0700.HK} \\
+\texttt{NIFTY50} & Nifty 50 (India) & \texttt{.NS} & \texttt{RELIANCE.NS} \\
+\texttt{CAC40} & CAC 40 (France) & \texttt{.PA} & \texttt{MC.PA} \\
+\texttt{ASX50} & ASX 50 (Australia) & \texttt{.AX} & \texttt{BHP.AX} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 4: TreeNode DATACLASS
+% ██████████████████████████████████████████████████████████████
+\section{The \texttt{TreeNode} Data Structure}
+\label{sec:treenode}
+
+\begin{lstlisting}[caption={\texttt{TreeNode} dataclass (lines 121--131)}]
+@dataclass
+class TreeNode:
+    id: int
+    parent_id: Optional[int] = None
+    children_ids: List[int] = field(default_factory=list)
+    is_leaf: bool = True
+    depth: int = 0
+    coupling_to_parent: float = 0.0
+    external_field: float = 0.0
+    tensor: Optional[torch.Tensor] = None
+\end{lstlisting}
+
+Each node in the binary tree stores:
+
+\begin{itemize}
+    \item \textbf{\texttt{id}} -- Unique integer identifier.  Leaf nodes have IDs $0, 1, \ldots, N-1$ (matching asset indices); internal nodes have IDs $\geq N$.
+    \item \textbf{\texttt{parent\_id}} -- ID of the parent node (\texttt{None} for the root).
+    \item \textbf{\texttt{children\_ids}} -- List of child IDs (empty for leaves, length 2 for internal nodes).
+    \item \textbf{\texttt{is\_leaf}} -- Boolean flag; \texttt{True} for assets, \texttt{False} for internal nodes.
+    \item \textbf{\texttt{depth}} -- Distance from the root (root has depth 0).
+    \item \textbf{\texttt{coupling\_to\_parent}} -- The coupling $J_i$ on the edge to this node's parent.  Computed from the Poincar\'{e} disk embedding via \cref{eq:coupling_from_hyp}.
+    \item \textbf{\texttt{external\_field}} -- The field $h_i$ (normalised return for leaves, 0 for internal nodes).
+    \item \textbf{\texttt{tensor}} -- The local tensor in the Fourier basis.  Shape depends on node type:
+    \begin{itemize}
+        \item Leaf: $\mathbb{R}^D$ (1D vector),
+        \item Internal: $\mathbb{R}^{D\times D\times D}$ (parent $\times$ left $\times$ right),
+        \item Root: $\mathbb{R}^{D\times D}$ (left $\times$ right).
+    \end{itemize}
+\end{itemize}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 5: TensorNetworkXY CLASS
+% ██████████████████████████████████████████████████████████████
+\section{The \texttt{TensorNetworkXY} Class}
+\label{sec:tnxy}
+
+This is the core class responsible for (a) building the tree structure, (b) embedding it in hyperbolic space, and (c) initialising the local tensors.
+
+\subsection{Constructor: \texttt{\_\_init\_\_}}
+
+\begin{lstlisting}[caption={Constructor (lines 136--147)}]
+def __init__(self, n_max: int = 8, beta: float = 1.0):
+    self.n_max = n_max
+    self.D = 2 * n_max + 1    # = 17
+    self.beta = beta
+    self.nodes: Dict[int, TreeNode] = {}
+    self.root_id: Optional[int] = None
+    self.n_leaves: int = 0
+    self.modes = torch.arange(-n_max, n_max+1, device=device)
+    self._bessel_cache = {}
+    self.poincare_positions = {}
+\end{lstlisting}
+
+\begin{itemize}
+    \item \texttt{n\_max} $=N_{\max}=8$: The Fourier truncation order.  The mode index $n$ ranges over $\{-8,-7,\ldots,+8\}$.
+    \item \texttt{D} $=2N_{\max}+1=17$: The bond dimension of the tensor network.
+    \item \texttt{beta} $=\beta=1/T$: Inverse temperature.
+    \item \texttt{modes}: A PyTorch tensor $[-8, -7, \ldots, +8]$ used in tensor construction.
+    \item \texttt{\_bessel\_cache}: A dictionary caching Bessel coefficient vectors to avoid redundant computations.
+    \item \texttt{poincare\_positions}: Stores the complex-valued position $z_i\in\mathbb{D}$ for each leaf node.
+\end{itemize}
+
+\begin{warningbox}
+The bond dimension $D=17$ is relatively small, making the tensor contractions very fast.  In principle, increasing $N_{\max}$ improves the Fourier approximation, but the Bessel functions $I_n(\beta J)$ decay rapidly for $|n| \gg \beta J$, so $N_{\max}=8$ is more than sufficient for the coupling strengths encountered in practice.
+\end{warningbox}
+
+\subsection{Bessel Coefficient Computation: \texttt{\_bessel\_coeffs}}
+\label{sec:bessel_coeffs}
+
+\begin{lstlisting}[caption={Bessel coefficients (lines 149--158)}]
+def _bessel_coeffs(self, beta_J: float) -> torch.Tensor:
+    key = round(beta_J, 6)
+    if key not in self._bessel_cache:
+        n_vals = np.arange(0, self.n_max + 1)
+        I_positive = bessel_i(n_vals, beta_J)
+        I_full = np.zeros(self.D)
+        I_full[self.n_max:] = I_positive
+        I_full[:self.n_max] = I_positive[self.n_max:0:-1]
+        self._bessel_cache[key] = torch.tensor(
+            I_full, dtype=torch.float64, device=device)
+    return self._bessel_cache[key]
+\end{lstlisting}
+
+\paragraph{What it computes.}  Given $\beta J$, this returns the vector
+\[
+    \bigl[I_{-N}(\beta J),\; I_{-N+1}(\beta J),\; \ldots,\; I_0(\beta J),\; \ldots,\; I_N(\beta J)\bigr] \in \mathbb{R}^D.
+\]
+
+\paragraph{How it works.}
+\begin{enumerate}
+    \item Compute $I_0, I_1, \ldots, I_N$ using \texttt{scipy.special.iv}.
+    \item Use the symmetry $I_{-n}(x) = I_n(x)$ to fill the negative-index entries.
+    \item Cache the result (keyed by rounded $\beta J$) to avoid recomputation.
+\end{enumerate}
+
+\begin{mathbox}
+The array layout is:
+\[
+    \texttt{I\_full}[k] = I_{k - N_{\max}}(\beta J), \qquad k = 0, 1, \ldots, 2N_{\max}.
+\]
+So index $k = N_{\max}$ corresponds to mode $n=0$, index $k=0$ corresponds to mode $n=-N_{\max}$, and index $k=2N_{\max}$ corresponds to mode $n=+N_{\max}$.
+\end{mathbox}
+
+\subsection{Building the Tree: \texttt{build\_from\_data}}
+\label{sec:build}
+
+\begin{lstlisting}[caption={Tree construction (lines 160--212)}]
+def build_from_data(self, corr_matrix, returns):
+    n_assets = len(returns)
+    self.n_leaves = n_assets
+    
+    # Normalize returns to [0, 1]
+    returns_norm = (returns - returns.min()) / 
+                   (returns.max() - returns.min() + 1e-10)
+    
+    # Distance from correlation
+    dist = np.sqrt(np.clip((1 - corr_matrix) / 2, 0, 1))
+    dist = (dist + dist.T) / 2
+    np.fill_diagonal(dist, 0)
+    
+    # Ward clustering
+    linkage_matrix = linkage(squareform(dist), method='ward')
+    
+    # Poincare embedding
+    self._embed_poincare(linkage_matrix, n_assets, corr_matrix)
+    
+    # Create leaf nodes
+    for i in range(n_assets):
+        self.nodes[i] = TreeNode(
+            id=i, is_leaf=True,
+            external_field=returns_norm[i]
+        )
+    
+    # Create internal nodes from linkage
+    for k, (left, right, d, count) in enumerate(linkage_matrix):
+        left, right = int(left), int(right)
+        node_id = n_assets + k
+        
+        self.nodes[node_id] = TreeNode(
+            id=node_id, children_ids=[left, right],
+            is_leaf=False
+        )
+        self.nodes[left].parent_id = node_id
+        self.nodes[right].parent_id = node_id
+        
+        # Coupling from hyperbolic distance
+        if left < n_assets and right < n_assets:
+            z1 = self.poincare_positions[left]
+            z2 = self.poincare_positions[right]
+            d_hyp = self._hyperbolic_distance(z1, z2)
+            coupling = np.exp(-ALPHA * d_hyp)
+        else:
+            coupling = 0.5
+        
+        self.nodes[left].coupling_to_parent = coupling
+        self.nodes[right].coupling_to_parent = coupling
+    
+    self.root_id = n_assets + len(linkage_matrix) - 1
+    self._compute_depths()
+\end{lstlisting}
+
+\paragraph{Step-by-step logic:}
+
+\begin{enumerate}
+    \item \textbf{Return normalisation:} Mean returns are min--max scaled to $[0,1]$, serving as external field strengths $h_i$.  Assets with higher returns get larger $h_i$, biasing their angular distribution towards the reference direction $\phi$.
+
+    \item \textbf{Distance matrix:} The correlation-based distance $d_{ij} = \sqrt{(1-\rho_{ij})/2}$ (cf.\ \cref{eq:corr_distance}) is computed, symmetrised, and the diagonal is zeroed.
+
+    \item \textbf{Ward clustering:} \texttt{scipy.cluster.hierarchy.linkage} with method \texttt{'ward'} is applied to the condensed distance matrix (\texttt{squareform}).  The output is an $(N-1)\times 4$ matrix where each row $[l, r, d, c]$ describes a merge: clusters $l$ and $r$ merge at distance $d$ into a cluster of size $c$.
+
+    \item \textbf{Poincar\'{e} embedding:} The dendrogram is embedded into the unit disk (see \cref{sec:embed_poincare}).
+
+    \item \textbf{Leaf creation:} $N$ leaf nodes are created with IDs $0$ through $N-1$.  Each leaf's \texttt{external\_field} is set to the normalised return.
+
+    \item \textbf{Internal node creation:} For each row $k$ of the linkage matrix, an internal node with ID $N+k$ is created.  Its children are the two merged clusters.  The coupling $J$ on each child edge is determined by:
+    \begin{itemize}
+        \item If both children are leaves: $J = e^{-\alpha\,d_{\mathbb{H}}(z_l, z_r)}$ using the Poincar\'{e} embedding.
+        \item Otherwise: a default coupling of $0.5$ is used.
+    \end{itemize}
+
+    \item \textbf{Root and depths:}  The root is the last internal node ($\text{ID} = 2N-2$).  Depths are computed recursively.
+\end{enumerate}
+
+\subsection{Poincar\'{e} Disk Embedding: \texttt{\_embed\_poincare}}
+\label{sec:embed_poincare}
+
+\begin{lstlisting}[caption={Poincar\'{e} embedding (lines 214--239)}]
+def _embed_poincare(self, linkage_matrix, n_assets, corr_matrix):
+    tree_root = to_tree(linkage_matrix)
+    
+    def embed_node(node, center, radius, angle_start, angle_end):
+        if node.is_leaf():
+            angle = (angle_start + angle_end) / 2
+            r = radius * 0.8
+            z = complex(r*np.cos(angle), r*np.sin(angle))
+            self.poincare_positions[node.id] = z
+        else:
+            left_count = node.left.get_count()
+            right_count = node.right.get_count()
+            total = left_count + right_count
+            
+            left_span = (angle_end - angle_start) * left_count / total
+            right_span = (angle_end - angle_start) * right_count / total
+            
+            new_radius = min(0.95, radius + 0.1)
+            
+            embed_node(node.left, center, new_radius,
+                       angle_start, angle_start + left_span)
+            embed_node(node.right, center, new_radius,
+                       angle_start + left_span, angle_end)
+    
+    embed_node(tree_root, 0, 0.3, 0, 2*np.pi)
+\end{lstlisting}
+
+\paragraph{Algorithm.} This recursively embeds the dendrogram into the Poincar\'{e} disk $\mathbb{D}=\{z\in\mathbb{C}:|z|<1\}$:
+
+\begin{enumerate}
+    \item \textbf{Root:} Start at the origin with initial radius $r=0.3$ and a full angular span $[0, 2\pi)$.
+    \item \textbf{Recursion:} At each internal node, split the angular span proportionally to the number of leaves in the left and right subtrees:
+    \begin{equation}
+        \Delta\theta_{\text{left}} = (\theta_{\text{end}} - \theta_{\text{start}}) \cdot \frac{|\text{left subtree}|}{|\text{left}| + |\text{right}|}.
+    \end{equation}
+    The radius increases by $0.1$ per level (capped at $0.95$).
+    \item \textbf{Leaf placement:} Each leaf is placed at the midpoint of its angular span at $80\%$ of the current radius:
+    \begin{equation}
+        z_i = 0.8\,r\,e^{i\bar{\theta}}, \qquad \bar{\theta} = \frac{\theta_{\text{start}} + \theta_{\text{end}}}{2}.
+    \end{equation}
+\end{enumerate}
+
+\begin{keypoint}
+The proportional angular splitting ensures that subtrees with more leaves get more angular space, preventing overcrowding.  The radial growth pushes leaves towards the boundary of the disk, where hyperbolic distances grow rapidly---this naturally creates stronger couplings between ``nearby'' (correlated) assets and weaker couplings between ``distant'' (uncorrelated) assets.
+\end{keypoint}
+
+\subsection{Hyperbolic Distance: \texttt{\_hyperbolic\_distance}}
+
+\begin{lstlisting}[caption={Hyperbolic distance (lines 241--246)}]
+def _hyperbolic_distance(self, z1, z2):
+    num = abs(z1 - z2) ** 2
+    denom = (1 - abs(z1)**2) * (1 - abs(z2)**2)
+    arg = 1 + 2 * num / (denom + 1e-10)
+    return np.arccosh(max(1, arg))
+\end{lstlisting}
+
+This is the direct implementation of \cref{eq:hyp_distance}:
+\[
+    d_{\mathbb{H}}(z_1, z_2) = \operatorname{arccosh}\!\left(1 + \frac{2|z_1-z_2|^2}{(1-|z_1|^2)(1-|z_2|^2)}\right).
+\]
+The \texttt{max(1, arg)} guard ensures numerical safety since $\operatorname{arccosh}$ is only defined for arguments $\geq 1$.  The $10^{-10}$ in the denominator prevents division by zero when points are near the boundary.
+
+\subsection{Depth Computation: \texttt{\_compute\_depths}}
+
+\begin{lstlisting}[caption={Depth computation (lines 248--254)}]
+def _compute_depths(self):
+    def set_depth(node_id, depth):
+        self.nodes[node_id].depth = depth
+        for child_id in self.nodes[node_id].children_ids:
+            set_depth(child_id, depth + 1)
+    set_depth(self.root_id, 0)
+    self.max_depth = max(n.depth for n in self.nodes.values())
+\end{lstlisting}
+
+A simple DFS starting from the root.  The \texttt{max\_depth} is stored for later use in the contraction loop (which iterates from \texttt{max\_depth} down to 0).
+
+\subsection{Tensor Initialisation: \texttt{initialize\_tensors}}
+\label{sec:init_tensors}
+
+\begin{lstlisting}[caption={Tensor initialisation (lines 256--289)}]
+def initialize_tensors(self):
+    for node_id, node in self.nodes.items():
+        if node.is_leaf:
+            J = node.coupling_to_parent
+            h = node.external_field
+            bond = self._bessel_coeffs(self.beta * J)
+            field = self._bessel_coeffs(self.beta * h)
+            node.tensor = bond * field
+        elif node_id == self.root_id:
+            # Root: D x D matrix
+            tensor = torch.zeros((self.D, self.D), ...)
+            ...
+            for i, n_l in enumerate(range(-N, N+1)):
+                n_r = -n_l
+                if -N <= n_r <= N:
+                    j = n_r + N
+                    tensor[i, j] = bond_left[i] * bond_right[j]
+            node.tensor = tensor
+        else:
+            # Internal: D x D x D tensor
+            tensor = torch.zeros((self.D, self.D, self.D), ...)
+            ...
+            for i, n_p in enumerate(range(-N, N+1)):
+                for j, n_l in enumerate(range(-N, N+1)):
+                    n_r = -n_p - n_l
+                    if -N <= n_r <= N:
+                        k = n_r + N
+                        tensor[i,j,k] = bond_p[i]*bond_l[j]*bond_r[k]
+            node.tensor = tensor
+\end{lstlisting}
+
+This implements exactly the mathematical definitions from \cref{eq:leaf_tensor,eq:root_tensor,eq:internal_tensor}.
+
+\paragraph{Leaf tensor.}  For leaf $i$ with coupling $J_i$ and field $h_i$:
+\begin{equation}
+    T_i[n] = I_n(\beta J_i)\cdot I_n(\beta h_i), \qquad n\in\{-N,\ldots,N\}.
+\end{equation}
+The element-wise product of two Bessel coefficient vectors.
+
+\paragraph{Root tensor.}  For the root with left/right child couplings $J_l, J_r$:
+\begin{equation}
+    T_{\text{root}}[n_l, n_r] = \begin{cases} I_{n_l}(\beta J_l)\cdot I_{n_r}(\beta J_r) & \text{if } n_l + n_r = 0, \\ 0 & \text{otherwise}. \end{cases}
+\end{equation}
+
+\paragraph{Internal node tensor.}  For an internal node with parent coupling $J_p$ and child couplings $J_l, J_r$:
+\begin{equation}
+    T[n_p, n_l, n_r] = \begin{cases} I_{n_p}(\beta J_p)\cdot I_{n_l}(\beta J_l)\cdot I_{n_r}(\beta J_r) & \text{if } n_p+n_l+n_r=0, \\ 0 & \text{otherwise}. \end{cases}
+\end{equation}
+
+\begin{mathbox}[title={Mode Conservation}]
+The constraint $n_p + n_l + n_r = 0$ arises from the angular integration:
+\[
+    \int_0^{2\pi} \frac{d\theta}{2\pi}\; e^{in_p\theta}\,e^{in_l\theta}\,e^{in_r\theta} = \delta_{n_p+n_l+n_r,\,0}.
+\]
+This is the Fourier-space analogue of conservation of angular momentum at each vertex.  It makes the tensor very sparse: out of $D^3$ entries, only $\sim D^2$ are non-zero.
+\end{mathbox}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 6: TNContractor CLASS
+% ██████████████████████████████████████████████████████████████
+\section{The \texttt{TNContractor} Class}
+\label{sec:contractor}
+
+This class performs the two key tensor-network operations: (1) bottom-up contraction to compute $Z$, and (2) top-down environment computation for marginals.
+
+\subsection{Constructor}
+
+\begin{lstlisting}[caption={Contractor constructor (lines 295--298)}]
+def __init__(self, network: TensorNetworkXY):
+    self.net = network
+    self.contracted = {}   # node_id -> contracted tensor
+    self.env = {}          # node_id -> environment tensor
+\end{lstlisting}
+
+\subsection{Bottom-Up Contraction: \texttt{contract}}
+\label{sec:contract}
+
+\begin{lstlisting}[caption={Bottom-up contraction (lines 300--309)}]
+def contract(self) -> float:
+    for depth in range(self.net.max_depth, -1, -1):
+        for node in self.net.nodes.values():
+            if node.depth == depth:
+                self._contract_node(node.id)
+    
+    root = self.contracted[self.net.root_id]
+    Z = root.sum()
+    return torch.log(Z + 1e-300).item()
+\end{lstlisting}
+
+\paragraph{Algorithm.}  Iterate from the deepest level to the root (depth 0).  At each node, \texttt{\_contract\_node} absorbs the children's contracted tensors into the node's local tensor.  Finally, the root's contracted tensor is summed to yield $Z$, and $\ln Z$ is returned.
+
+\subsection{Node Contraction: \texttt{\_contract\_node}}
+\label{sec:contract_node}
+
+\begin{lstlisting}[caption={Single-node contraction (lines 311--341)}]
+def _contract_node(self, node_id):
+    node = self.net.nodes[node_id]
+    
+    if node.is_leaf:
+        self.contracted[node_id] = node.tensor.clone()
+        return
+    
+    children = [self.contracted[cid] 
+                for cid in node.children_ids]
+    
+    if node_id == self.net.root_id:
+        # Root contraction: einsum('ij,i,j->', ...)
+        T = node.tensor
+        left, right = children
+        left_p = self._pad(left, T.shape[0])
+        right_p = self._pad(right, T.shape[0])
+        result = torch.einsum('ij,i,j->', T, left_p, right_p)
+        self.contracted[node_id] = result.unsqueeze(0)
+    else:
+        # Internal contraction: einsum('plr,l,r->p', ...)
+        T = node.tensor
+        left, right = children
+        left_p = self._pad(left, T.shape[1])
+        right_p = self._pad(right, T.shape[1])
+        result = torch.einsum('plr,l,r->p', T, left_p, right_p)
+        self.contracted[node_id] = result
+\end{lstlisting}
+
+\paragraph{Leaf node:} The contracted tensor is simply a copy of the local tensor (a $D$-dimensional vector).
+
+\paragraph{Internal node (non-root):} Given the local tensor $T[n_p, n_l, n_r]$ and contracted children $C_l[n_l]$, $C_r[n_r]$:
+\begin{equation}
+    C_{\text{node}}[n_p] = \sum_{n_l}\sum_{n_r} T[n_p, n_l, n_r]\cdot C_l[n_l]\cdot C_r[n_r].
+    \label{eq:internal_contraction}
+\end{equation}
+In Einstein summation notation: \texttt{plr,l,r->p}.
+
+\paragraph{Root node:} The root tensor $T[n_l, n_r]$ is contracted with both children to yield a scalar:
+\begin{equation}
+    Z = \sum_{n_l}\sum_{n_r} T_{\text{root}}[n_l, n_r]\cdot C_l[n_l]\cdot C_r[n_r].
+\end{equation}
+In einsum notation: \texttt{ij,i,j->} (scalar output).
+
+\subsection{Padding/Trimming: \texttt{\_pad}}
+
+\begin{lstlisting}[caption={Padding utility (lines 343--351)}]
+def _pad(self, tensor, target):
+    if tensor.shape[0] == target:
+        return tensor
+    elif tensor.shape[0] < target:
+        pad = target - tensor.shape[0]
+        return torch.nn.functional.pad(tensor, 
+                                       (pad//2, pad-pad//2))
+    else:
+        start = (tensor.shape[0] - target) // 2
+        return tensor[start:start + target]
+\end{lstlisting}
+
+This utility handles dimension mismatches by symmetrically zero-padding (if too small) or centre-cropping (if too large).  In practice, all tensors have the same $D$, so this is largely a safety mechanism.
+
+\subsection{Top-Down Environment: \texttt{compute\_environment}}
+\label{sec:env}
+
+\begin{lstlisting}[caption={Environment computation (lines 353--360)}]
+def compute_environment(self):
+    self.env[self.net.root_id] = torch.ones(1, ...)
+    
+    for depth in range(self.net.max_depth + 1):
+        for node in self.net.nodes.values():
+            if node.depth == depth and not node.is_leaf:
+                self._push_env(node.id)
+\end{lstlisting}
+
+\paragraph{Algorithm.}  The root's environment is $E_{\text{root}} = 1$ (everything outside the root is trivial).  Then, iterating top-down, each internal node pushes environment information to its children.
+
+\subsection{Environment Push: \texttt{\_push\_env}}
+\label{sec:push_env}
+
+\begin{lstlisting}[caption={Push environment to children (lines 362--387)}]
+def _push_env(self, node_id):
+    node = self.net.nodes[node_id]
+    env_p = self.env.get(node_id, torch.ones(1, ...))
+    T = node.tensor
+    
+    for i, cid in enumerate(node.children_ids):
+        sid = node.children_ids[1 - i]  # sibling
+        sibling = self.contracted.get(sid, torch.ones(D, ...))
+        
+        if node_id == self.net.root_id:
+            if i == 0:  # left child
+                env = einsum('lr,r->l', T, sibling)
+            else:        # right child
+                env = einsum('lr,l->r', T, sibling)
+        else:
+            if i == 0:  # left child
+                env = einsum('plr,p,r->l', T, env_p, sibling)
+            else:        # right child
+                env = einsum('plr,p,l->r', T, env_p, sibling)
+        
+        self.env[cid] = env
+\end{lstlisting}
+
+For each child $c$ with sibling $s$ under parent $p$:
+
+\paragraph{Root case:}  The root has no parent environment.  The environment for the left child is:
+\begin{equation}
+    E_l[n_l] = \sum_{n_r} T_{\text{root}}[n_l, n_r]\cdot C_s[n_r],
+\end{equation}
+and symmetrically for the right child.
+
+\paragraph{Non-root case:}  The environment for the left child is:
+\begin{equation}
+    E_c[n_l] = \sum_{n_p}\sum_{n_r} T_p[n_p, n_l, n_r]\cdot E_p[n_p]\cdot C_s[n_r].
+\end{equation}
+
+\begin{mathbox}[title={Why This Works}]
+The environment tensor $E_i[n_i]$ captures the contribution of the \emph{entire network except} the subtree rooted at $i$.  Combined with the contracted subtree tensor $C_i[n_i]$, the marginal is:
+\[
+    P(n_i) \propto C_i[n_i]\cdot E_i[n_i].
+\]
+This is exact on a tree (no loops), because every path in the network passes through each edge exactly once.
+\end{mathbox}
+
+\subsection{Marginal Computation: \texttt{get\_marginals}}
+
+\begin{lstlisting}[caption={Marginals (lines 389--400)}]
+def get_marginals(self) -> Dict[int, torch.Tensor]:
+    marginals = {}
+    for node_id, node in self.net.nodes.items():
+        if node.is_leaf:
+            T = self.contracted.get(node_id, node.tensor)
+            env = self.env.get(node_id, torch.ones_like(T))
+            D = min(T.shape[0], env.shape[0])
+            marg = T[:D] * env[:D]
+            marg = marg / (marg.sum() + 1e-10)
+            marginals[node_id] = marg
+    return marginals
+\end{lstlisting}
+
+For each leaf node $i$:
+\begin{equation}
+    P_i[n] = \frac{C_i[n]\cdot E_i[n]}{\sum_{n'} C_i[n']\cdot E_i[n']}.
+\end{equation}
+
+This is the normalised single-site marginal in the Fourier basis.
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 7: TNPortfolioOptimizer CLASS
+% ██████████████████████████████████████████████████████████████
+\section{The \texttt{TNPortfolioOptimizer} Class}
+\label{sec:optimizer}
+
+\subsection{Constructor and \texttt{optimize} Method}
+
+\begin{lstlisting}[caption={Optimiser overview (lines 403--456)}]
+class TNPortfolioOptimizer:
+    def __init__(self, n_max: int = 8):
+        self.n_max = n_max
+    
+    def optimize(self, returns, cov, temperatures):
+        n_assets = len(returns)
+        
+        # Correlation matrix from covariance
+        std = np.sqrt(np.diag(cov))
+        corr = cov / np.outer(std, std)
+        corr = np.clip(corr, -1, 1)
+        np.fill_diagonal(corr, 1.0)
+        
+        results = {}
+        for T in temperatures:
+            beta = 1.0 / T
+            
+            # Build network
+            net = TensorNetworkXY(n_max=self.n_max, beta=beta)
+            net.build_from_data(corr, returns)
+            net.initialize_tensors()
+            
+            # Contract
+            contractor = TNContractor(net)
+            log_Z = contractor.contract()
+            contractor.compute_environment()
+            
+            # Get marginals and weights
+            marginals = contractor.get_marginals()
+            weights = self._extract_weights(net, marginals, T)
+            
+            # Portfolio statistics
+            port_ret = np.dot(weights, returns)
+            port_vol = np.sqrt(weights.T @ cov @ weights)
+            sharpe = port_ret / (port_vol + 1e-10)
+            
+            results[T] = {
+                'weights': weights,
+                'return': port_ret,
+                'volatility': port_vol,
+                'sharpe': sharpe,
+                'free_energy': -log_Z / beta
+            }
+        
+        return results
+\end{lstlisting}
+
+% --- RMT SECTION ADDED ---
+\paragraph{Pre-processing (once, before temperature loop).} If the number of training observations $T_{\mathrm{samples}}$ is provided and exceeds $N$, the correlation matrix is cleaned using Mar\v{c}enko--Pastur eigenvalue clipping (see \cref{sec:rmt}).  The cleaned matrix $\tilde{\rho}$ is then used in place of $\hat{\rho}$ for all subsequent tree construction steps.
+% --- END RMT SECTION ---
+
+\paragraph{Pipeline for each temperature $T$:}
+\begin{enumerate}
+    \item Set $\beta = 1/T$.
+    \item Build and initialise a new tensor network (correlation-based tree + Bessel tensors).
+    \item Contract bottom-up to get $\ln Z$.
+    \item Compute environments top-down.
+    \item Extract marginals and convert to portfolio weights.
+    \item Compute portfolio return $\mu_p = \mathbf{w}^\top\boldsymbol{\mu}$, volatility $\sigma_p = \sqrt{\mathbf{w}^\top\Sigma\mathbf{w}}$, and Sharpe ratio $S = \mu_p/\sigma_p$.
+    \item Compute the free energy $F = -T\ln Z = -\ln Z / \beta$.
+\end{enumerate}
+
+\begin{warningbox}
+A fresh tensor network is built \textbf{for each temperature}.  While the tree topology (from Ward clustering) and the Poincar\'{e} positions remain the same, the Bessel coefficients $I_n(\beta J)$ change with $\beta$, so the tensors must be reinitialised.
+\end{warningbox}
+
+\subsection{Weight Extraction: \texttt{\_extract\_weights}}
+\label{sec:extract_weights}
+
+\begin{lstlisting}[caption={Weight extraction (lines 458--491)}]
+def _extract_weights(self, net, marginals, T):
+    n_assets = net.n_leaves
+    beta = 1.0 / T
+    
+    # Reconstruct angular distributions
+    angles = np.zeros(n_assets)
+    n_points = 360
+    theta = np.linspace(0, 2*np.pi, n_points)
+    
+    for i in range(n_assets):
+        marg = marginals[i].cpu().numpy()
+        n_max = (len(marg) - 1) // 2
+        
+        # Fourier reconstruction
+        P_theta = np.zeros(n_points)
+        for k, n in enumerate(range(-n_max, n_max+1)):
+            if k < len(marg):
+                P_theta += marg[k] * np.cos(n * theta)
+        
+        P_theta = np.maximum(P_theta, 0)
+        P_theta /= P_theta.sum() + 1e-10
+        
+        # Circular mean
+        cos_mean = np.sum(P_theta * np.cos(theta))
+        sin_mean = np.sum(P_theta * np.sin(theta))
+        angles[i] = np.arctan2(sin_mean, cos_mean)
+    
+    # Softmax weights
+    returns_norm = np.array([net.nodes[i].external_field 
+                             for i in range(n_assets)])
+    h = np.cos(angles - PHI) + returns_norm
+    logits = beta * h
+    weights = np.exp(logits - logits.max())
+    weights /= weights.sum()
+    
+    return weights
+\end{lstlisting}
+
+\paragraph{Step 1: Angular distribution reconstruction.}  For each asset $i$, the Fourier-basis marginal $P_i[n]$ is converted to a probability distribution over $\theta\in[0,2\pi)$ by evaluating on a grid of 360 points:
+\begin{equation}
+    P_i(\theta_k) = \sum_{n=-N}^{N} P_i[n]\cdot\cos(n\theta_k), \qquad \theta_k = \frac{2\pi k}{360}.
+\end{equation}
+Negative values are clipped to zero and the distribution is normalised.
+
+\paragraph{Step 2: Circular mean angle.}  The mean direction is:
+\begin{equation}
+    \bar{\theta}_i = \text{atan2}\!\left(\sum_k P_i(\theta_k)\sin\theta_k,\;\sum_k P_i(\theta_k)\cos\theta_k\right).
+\end{equation}
+
+\paragraph{Step 3: Softmax weights.}  The score for asset $i$ is:
+\begin{equation}
+    s_i = \cos(\bar{\theta}_i - \phi) + \bar{r}_i,
+\end{equation}
+where $\bar{r}_i$ is the normalised return (external field).  The weights are:
+\begin{equation}
+    w_i = \frac{e^{\beta\,s_i}}{\sum_j e^{\beta\,s_j}}.
+\end{equation}
+
+\begin{mathbox}[title={Numerical Stability}]
+The code uses the standard log-sum-exp trick: subtract $\max_i(\beta\,s_i)$ before exponentiating.  This prevents overflow for large $\beta$ (low temperature):
+\[
+    w_i = \frac{e^{\beta s_i - M}}{\sum_j e^{\beta s_j - M}}, \qquad M = \max_j(\beta s_j).
+\]
+\end{mathbox}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 8: DATA LOADING
+% ██████████████████████████████████████████████████████████████
+\section{Data Loading and Synthetic Fallback}
+\label{sec:data}
+
+\subsection{\texttt{download\_market\_data}}
+
+\begin{lstlisting}[caption={Data download (lines 498--540)}]
+def download_market_data(market):
+    tickers = MARKET_TICKERS[market]
+    try:
+        import yfinance as yf
+        
+        # Download train and test price data
+        train_data = yf.download(tickers, start=TRAIN_START, 
+                                 end=TRAIN_END, progress=False)
+        test_data = yf.download(tickers, start=TEST_START,
+                                end=TEST_END, progress=False)
+        
+        # Handle MultiIndex columns
+        # Clean: drop columns with >20% missing, then dropna
+        # Keep common columns between train and test
+        ...
+        
+    except Exception as e:
+        return generate_synthetic_data(market)
+\end{lstlisting}
+
+\paragraph{Key points:}
+\begin{itemize}
+    \item Uses the \texttt{yfinance} library to download adjusted close prices.
+    \item Handles the \texttt{MultiIndex} column structure returned by multi-ticker downloads by selecting the ``Adj Close'' or ``Close'' level.
+    \item \textbf{Quality filters:} Columns with $>20\%$ missing values in training data (or $>50\%$ in test data) are dropped; remaining NaN rows are dropped.
+    \item Only the \textbf{intersection} of columns present in both train and test sets is kept.
+    \item If the download fails or yields too little data ($<100$ training days or $<15$ assets), synthetic data is generated as a fallback.
+\end{itemize}
+
+\subsection{\texttt{generate\_synthetic\_data}}
+
+\begin{lstlisting}[caption={Synthetic data generation (lines 543--588)}]
+def generate_synthetic_data(market):
+    np.random.seed(hash(market) % 2**32)
+    n_assets = 30
+    
+    # 6 sectors, 5 assets each
+    sectors = np.repeat(np.arange(6), 5)
+    
+    # Build correlation matrix
+    corr = np.eye(n_assets) * 0.5 + 0.1
+    # Intra-sector: 0.4 + 0.4*rand
+    # Inter-sector: 0.05 + 0.25*rand
+    
+    # Ensure positive definiteness
+    eigvals, eigvecs = np.linalg.eigh(corr)
+    corr = eigvecs @ np.diag(np.maximum(eigvals, 0.01)) @ eigvecs.T
+    
+    L = np.linalg.cholesky(corr)
+    mu = 0.08 + 0.20 * np.random.randn(n_assets)
+    sigma = 0.20 * (0.6 + 0.8*np.random.rand(n_assets))
+    
+    # Generate correlated returns
+    z = np.random.randn(n_train, n_assets)
+    train_returns = mu/252 + (z @ L.T) * sigma/np.sqrt(252)
+    train_prices = 100 * np.exp(np.cumsum(train_returns, axis=0))
+    ...
+\end{lstlisting}
+
+\paragraph{Synthetic model:}
+\begin{enumerate}
+    \item \textbf{Sector structure:} 30 assets divided into 6 sectors of 5 each.
+    \item \textbf{Correlation matrix:}
+    \begin{itemize}
+        \item Intra-sector: $\rho_{ij} \sim 0.4 + 0.4\cdot U(0,1)$, giving high within-sector correlation.
+        \item Inter-sector: $\rho_{ij} \sim 0.05 + 0.25\cdot U(0,1)$, giving low cross-sector correlation.
+    \end{itemize}
+    \item \textbf{Positive definiteness:} Eigenvalues are clipped to $\geq 0.01$ before reconstruction.
+    \item \textbf{Cholesky factorisation:} $\Sigma = LL^\top$ for generating correlated samples.
+    \item \textbf{Return generation:} Daily log-returns are:
+    \begin{equation}
+        r_t = \frac{\mu}{252} + \frac{\sigma}{\sqrt{252}}\cdot L^\top z_t, \qquad z_t\sim\mathcal{N}(0,I).
+    \end{equation}
+    \item \textbf{Prices:} $P_t = 100\cdot\exp\!\bigl(\sum_{\tau=1}^t r_\tau\bigr)$ (geometric Brownian motion).
+\end{enumerate}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 9: ANALYSIS PIPELINE
+% ██████████████████████████████████████████████████████████████
+\section{Analysis Pipeline and Visualisation}
+\label{sec:analysis}
+
+\subsection{\texttt{analyze\_market}: Single-Market Analysis}
+
+The function \texttt{analyze\_market(market, save\_dir)} (lines 595--766) performs:
+
+\begin{enumerate}
+    \item \textbf{Data loading:} Call \texttt{download\_market\_data} for train/test data.
+    \item \textbf{Statistics computation:}
+    \begin{itemize}
+        \item Log returns: $r_t = \ln(P_t/P_{t-1})$.
+        \item Annualised mean: $\hat{\mu} = \bar{r}\cdot 252$.
+        \item Annualised covariance: $\hat{\Sigma} = \text{Cov}(r)\cdot 252$.
+    \end{itemize}
+    \item \textbf{Tensor network optimisation:} Run \texttt{TNPortfolioOptimizer.optimize()} at six temperatures: $T \in \{0.1, 0.5, 1.0, 2.0, 5.0, 10.0\}$.
+    \item \textbf{Out-of-sample evaluation:} For each temperature's weights $\mathbf{w}$:
+    \begin{align}
+        \mu_{\text{test}} &= \mathbf{w}^\top\hat{\mu}_{\text{test}}, \\
+        \sigma_{\text{test}} &= \sqrt{\mathbf{w}^\top\hat{\Sigma}_{\text{test}}\mathbf{w}}, \\
+        S_{\text{test}} &= \mu_{\text{test}}/\sigma_{\text{test}}.
+    \end{align}
+    \item \textbf{Visualisation:} A $2\times3$ subplot figure containing:
+    \begin{enumerate}[label=\arabic*.]
+        \item Correlation heatmap.
+        \item Poincar\'{e} disk embedding.
+        \item In-sample risk-return frontier (coloured by temperature).
+        \item Weight evolution vs.\ temperature for top 5 assets.
+        \item In-sample vs.\ out-of-sample Sharpe comparison (bar chart).
+        \item Out-of-sample risk-return frontier.
+    \end{enumerate}
+\end{enumerate}
+
+\subsection{\texttt{analyze\_mixed\_global\_portfolio}: Cross-Market Analysis}
+
+This function (lines 802--1075) creates a portfolio of assets sampled from \textbf{all eight markets}:
+
+\begin{enumerate}
+    \item \textbf{Asset selection:} \texttt{create\_mixed\_global\_portfolio} randomly selects $n=5$ assets per market (40 total) using a fixed seed for reproducibility.
+    \item \textbf{Data download:} All 40 tickers are downloaded in a single batch.
+    \item \textbf{TN optimisation:} Same pipeline as the single-market case.
+    \item \textbf{Visualisation:} Extended $2\times3$ figure with:
+    \begin{enumerate}[label=\arabic*.]
+        \item Correlation heatmap of the mixed portfolio.
+        \item Poincar\'{e} disk with assets coloured by country.
+        \item In-sample risk-return frontier.
+        \item \textbf{Country allocation:} Stacked bar chart showing how total weight is distributed across countries at each temperature.
+        \item Sharpe comparison (train vs.\ test).
+        \item Top 15 holdings (horizontal bar chart coloured by country).
+    \end{enumerate}
+    \item \textbf{CSV export:} Weights at all temperatures are saved.
+\end{enumerate}
+
+\subsection{Synthetic Mixed Data: \texttt{generate\_synthetic\_mixed\_data}}
+
+If downloading fails, this function (lines 1078--1141) generates synthetic data with:
+\begin{itemize}
+    \item \textbf{Within-market correlations:} $\rho \sim 0.5 + 0.3\cdot U(0,1)$ (high).
+    \item \textbf{Cross-market correlations:} $\rho \sim 0.1 + 0.2\cdot U(0,1)$ (low).
+\end{itemize}
+This mimics the empirical observation that assets within the same country are more correlated than assets across countries.
+
+\subsection{Summary Report: \texttt{save\_summary\_report}}
+
+Lines 1144--1199 generate a plain-text summary report containing:
+\begin{itemize}
+    \item Training/testing periods and hyperparameters.
+    \item For each individual market: number of assets, best temperature, and train/test Sharpe ratios.
+    \item For the mixed portfolio: selected tickers per country, detailed Sharpe and volatility at each temperature.
+\end{itemize}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 10: MAIN FUNCTION
+% ██████████████████████████████████████████████████████████████
+\section{The \texttt{main()} Entry Point}
+\label{sec:main}
+
+\begin{lstlisting}[caption={Main function (lines 1202--1264)}]
+def main():
+    save_dir = 'C:/Users/Admin/Downloads/ttn_global_markets'
+    os.makedirs(save_dir, exist_ok=True)
+    
+    all_results = {}
+    
+    # Phase 1: Individual markets
+    for market in MARKET_TICKERS.keys():
+        all_results[market] = analyze_market(market, save_dir)
+    
+    # Phase 2: Mixed global portfolio
+    all_results['MIXED_GLOBAL'] = analyze_mixed_global_portfolio(
+        save_dir, n_per_country=5)
+    
+    # Phase 3: Cross-market summary
+    # Print low-T vs high-T Sharpe for all markets
+    
+    # Phase 4: Save report
+    save_summary_report(all_results, save_dir)
+    
+    return all_results
+\end{lstlisting}
+
+The main function orchestrates the entire pipeline:
+\begin{enumerate}
+    \item Creates the output directory.
+    \item Iterates over all 8 markets, running full TN analysis for each.
+    \item Creates and analyses the mixed global portfolio.
+    \item Prints a cross-market comparison table.
+    \item Saves a summary report.
+    \item Returns all results for further programmatic use.
+\end{enumerate}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 11: COMPUTATIONAL COMPLEXITY
+% ██████████████████████████████████████████████████████████████
+\section{Computational Complexity Analysis}
+\label{sec:complexity}
+
+Let $N$ denote the number of assets and $D = 2N_{\max}+1$ the bond dimension.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Operation} & \textbf{Complexity} & \textbf{Notes} \\
+\midrule
+% --- RMT SECTION ADDED ---
+RMT cleaning (one-time) & $O(N^3)$ & Eigendecomposition + reconstruction \\
+% --- END RMT SECTION ---
+Ward clustering & $O(N^2\log N)$ & Standard agglomerative clustering \\
+Poincar\'{e} embedding & $O(N)$ & Single DFS traversal \\
+Tensor initialisation & $O(N\cdot D^3)$ & $D^3$ for internal tensors (sparse: $D^2$ non-zero) \\
+Bottom-up contraction & $O(N\cdot D^2)$ & One einsum per node \\
+Top-down environment & $O(N\cdot D^2)$ & One einsum per node \\
+Marginal extraction & $O(N\cdot D)$ & Element-wise multiply + normalise \\
+Weight extraction & $O(N\cdot D\cdot 360)$ & Fourier reconstruction on 360-point grid \\
+\midrule
+\textbf{Total per temperature} & $O(N^2\log N + N\cdot D^3)$ & Plus one-time $O(N^3)$ RMT cleaning \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With $N=30$ and $D=17$, each temperature takes milliseconds on modern hardware.  The bottleneck is the data download, not the computation.
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 12: KEY THEORETICAL CONNECTIONS
+% ██████████████████████████████████████████████████████████████
+\section{Key Theoretical Connections and Insights}
+\label{sec:insights}
+
+\subsection{Temperature as a Risk Aversion Parameter}
+
+The temperature $T$ (or equivalently, $\beta = 1/T$) plays a dual role:
+
+\begin{itemize}
+    \item \textbf{Statistical mechanics:} $T$ controls the ``sharpness'' of the Boltzmann distribution.  Low $T$ concentrates probability on the ground state (minimum energy configuration); high $T$ spreads probability uniformly.
+    \item \textbf{Portfolio theory:} Low $T$ yields concentrated portfolios with high expected return but high risk; high $T$ yields diversified portfolios with lower return but lower risk.  This is \emph{exactly} the risk-return tradeoff.
+\end{itemize}
+
+The set of portfolios at different temperatures traces out an \textbf{efficient frontier} in risk-return space, directly analogous to the Markowitz frontier but obtained through a fundamentally different mechanism (statistical mechanics rather than quadratic programming).
+
+\subsection{Free Energy as a Risk-Adjusted Objective}
+
+The free energy $F = -T\ln Z$ can be decomposed as:
+\begin{equation}
+    F = \langle E\rangle - T\cdot S,
+\end{equation}
+where $\langle E\rangle = \langle\mathcal{H}\rangle$ is the mean energy (related to portfolio return) and $S$ is the entropy (related to diversification).  Minimising $F$ at temperature $T$ automatically balances return maximisation against diversification.
+
+\subsection{Tensor Networks and Belief Propagation}
+
+On tree graphs, the bottom-up/top-down contraction scheme is mathematically equivalent to the \textbf{belief propagation} algorithm (also known as the sum-product algorithm).  The key advantage of the tensor-network formulation is that it:
+\begin{itemize}
+    \item Works natively with the Fourier basis, enabling exact handling of continuous angular variables.
+    \item Provides natural access to the partition function $Z$ (and hence the free energy).
+    \item Generalises straightforwardly to more complex network topologies via HOTRG and related methods.
+\end{itemize}
+
+\subsection{Hyperbolic Geometry and Financial Hierarchies}
+
+The use of the Poincar\'{e} disk for embedding is motivated by the observation that financial markets have a naturally hierarchical structure:
+\begin{itemize}
+    \item \textbf{Sectors} (Technology, Finance, Energy, \ldots)
+    \item \textbf{Sub-sectors} (Software, Hardware, Semiconductors, \ldots)
+    \item \textbf{Individual companies}
+\end{itemize}
+
+Hyperbolic space has the property that the volume grows exponentially with radius, perfectly accommodating this tree-like branching structure.  The exponentially decaying coupling $J = e^{-\alpha d_{\mathbb{H}}}$ naturally captures the intuition that companies in the same sub-sector are more correlated than companies in different sectors.
+
+% --- RMT SECTION ADDED ---
+\subsection{RMT Cleaning as UV Regularisation}
+
+In quantum field theory and statistical mechanics, \textbf{UV regularisation} refers to the removal of unphysical short-distance (high-energy) fluctuations that would otherwise contaminate low-energy observables.  The RMT eigenvalue clipping performs an analogous role in the portfolio context:
+
+\begin{itemize}
+    \item \textbf{Noise eigenvalues as UV modes:} The small, noisy eigenvalues of the sample correlation matrix correspond to high-frequency statistical fluctuations---analogous to UV modes in a field theory.  These modes are artefacts of finite-sample estimation, not genuine features of the market's correlation structure.
+
+    \item \textbf{Mar\v{c}enko--Pastur bulk as the noise floor:} The MP distribution (\cref{eq:mp_density}) provides a sharp theoretical prediction for the spectral density of pure-noise correlation matrices.  Eigenvalues within the MP bulk $[\lambda_-, \lambda_+]$ are statistically indistinguishable from noise and should be regularised.
+
+    \item \textbf{Hyperbolic amplification:} The Poincar\'{e} disk embedding maps correlation-based distances to hyperbolic distances, which enter the couplings as $J = e^{-\alpha d_{\mathbb{H}}}$.  Since the hyperbolic metric amplifies small Euclidean differences near the boundary of the disk, noise in the correlation matrix is \emph{exponentially} amplified in the coupling strengths.  RMT cleaning before embedding mitigates this amplification.
+
+    \item \textbf{Improved tensor network convergence:} With cleaner couplings, the Bessel coefficients $I_n(\beta J)$ are more meaningful, leading to more structured (less noisy) local tensors.  This improves the quality of the contracted partition function $Z$ and the resulting marginal distributions.
+\end{itemize}
+
+In summary, RMT cleaning acts as a \emph{spectral regulariser} that removes estimation noise before the data enters the tensor-network pipeline, ensuring that the hierarchical structure captured by the Poincar\'{e} embedding and the XY-model couplings reflects genuine market correlations rather than sampling artefacts.
+% --- END RMT SECTION ---
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 13: WORKFLOW FLOWCHART
+% ██████████████████████████████████████████████████████████████
+\section{Complete Workflow Flowchart}
+\label{sec:flowchart}
+
+The following flowchart illustrates the complete data and computation flow of \texttt{ttn\_global\_markets.py}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.1cm and 2cm,
+    startstop/.style={rectangle, rounded corners, minimum width=4cm, minimum height=0.9cm, text centered, draw=black, fill=red!15, font=\footnotesize\bfseries},
+    process/.style={rectangle, minimum width=4.5cm, minimum height=0.9cm, text centered, draw=black, fill=blue!12, font=\footnotesize},
+    decision/.style={diamond, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=green!12, font=\footnotesize, aspect=2.5},
+    io/.style={trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=3.5cm, minimum height=0.8cm, text centered, draw=black, fill=orange!15, font=\footnotesize},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick},
+    dasharrow/.style={-{Stealth[length=2.5mm]}, thick, dashed},
+    group/.style={draw=gray, dashed, rounded corners, inner sep=8pt, fill=gray!5},
+]
+
+% START
+\node (start) [startstop] {Start: \texttt{main()}};
+
+% Phase 1: Setup
+\node (setup) [process, below=of start] {Create output directory};
+\node (loop_start) [process, below=of setup] {For each market in 8 markets};
+
+% Data loading
+\node (download) [io, below=of loop_start] {Download market data (yfinance)};
+\node (check_data) [decision, below=of download] {Data OK?};
+\node (synthetic) [process, right=3cm of check_data] {Generate synthetic data};
+\node (returns) [process, below=of check_data] {Compute log returns, $\hat{\mu}$, $\hat{\Sigma}$};
+
+% TN Pipeline
+\node (corr) [process, below=of returns] {Compute correlation matrix $\rho$};
+% --- RMT SECTION ADDED ---
+\node (rmt) [process, below=of corr] {RMT cleaning: clip MP bulk eigenvalues};
+% --- END RMT SECTION ---
+\node (dist) [process, below=of rmt] {Distance: $d_{ij} = \sqrt{(1-\tilde{\rho}_{ij})/2}$};
+\node (ward) [process, below=of dist] {Ward hierarchical clustering};
+\node (poincare) [process, below=of ward] {Poincar\'e disk embedding};
+\node (tree) [process, below=of poincare] {Build binary tree (leaf + internal nodes)};
+\node (coupling) [process, below=of tree] {Compute couplings: $J = e^{-\alpha\,d_{\mathbb{H}}}$};
+
+% Temperature loop
+\node (temp_loop) [process, below=of coupling] {For each $T \in \{0.1, 0.5, 1.0, 2.0, 5.0, 10.0\}$};
+\node (bessel) [process, below=of temp_loop] {Compute Bessel coefficients $I_n(\beta J)$};
+\node (init_tensors) [process, below=of bessel] {Initialise local tensors (leaf / internal / root)};
+\node (contract) [process, below=of init_tensors] {Bottom-up contraction $\rightarrow \ln Z$};
+\node (env) [process, below=of contract] {Top-down environment computation};
+\node (marginals) [process, below=of env] {Compute single-site marginals $P_i[n]$};
+\node (reconstruct) [process, below=of marginals] {Reconstruct $P_i(\theta)$ via Fourier sum};
+\node (angles) [process, below=of reconstruct] {Compute mean angles $\bar{\theta}_i$};
+\node (weights) [process, below=of angles] {Softmax $\rightarrow$ portfolio weights $w_i$};
+\node (stats) [process, below=of weights] {Portfolio return, volatility, Sharpe};
+\node (oos) [process, below=of stats] {Out-of-sample evaluation on test data};
+
+% Visualisation
+\node (viz) [io, below=of oos] {Generate 6-panel visualisation};
+\node (save_fig) [process, below=of viz] {Save figure + print summary};
+
+% Loop back or continue
+\node (next_market) [decision, below=of save_fig] {More markets?};
+\node (mixed) [process, below=2cm of next_market] {Create mixed global portfolio (5 per country)};
+\node (mixed_analysis) [process, below=of mixed] {Run TN optimisation on mixed portfolio};
+\node (mixed_viz) [io, below=of mixed_analysis] {Generate mixed portfolio visualisation};
+\node (report) [process, below=of mixed_viz] {Save summary report + CSV};
+\node (end) [startstop, below=of report] {End};
+
+% ARROWS
+\draw [arrow] (start) -- (setup);
+\draw [arrow] (setup) -- (loop_start);
+\draw [arrow] (loop_start) -- (download);
+\draw [arrow] (download) -- (check_data);
+\draw [arrow] (check_data) -- node[left] {Yes} (returns);
+\draw [arrow] (check_data) -- node[above] {No} (synthetic);
+\draw [arrow] (synthetic) |- (returns);
+\draw [arrow] (returns) -- (corr);
+\draw [arrow] (corr) -- (rmt);
+\draw [arrow] (rmt) -- (dist);
+\draw [arrow] (dist) -- (ward);
+\draw [arrow] (ward) -- (poincare);
+\draw [arrow] (poincare) -- (tree);
+\draw [arrow] (tree) -- (coupling);
+\draw [arrow] (coupling) -- (temp_loop);
+\draw [arrow] (temp_loop) -- (bessel);
+\draw [arrow] (bessel) -- (init_tensors);
+\draw [arrow] (init_tensors) -- (contract);
+\draw [arrow] (contract) -- (env);
+\draw [arrow] (env) -- (marginals);
+\draw [arrow] (marginals) -- (reconstruct);
+\draw [arrow] (reconstruct) -- (angles);
+\draw [arrow] (angles) -- (weights);
+\draw [arrow] (weights) -- (stats);
+\draw [arrow] (stats) -- (oos);
+\draw [arrow] (oos) -- (viz);
+\draw [arrow] (viz) -- (save_fig);
+\draw [arrow] (save_fig) -- (next_market);
+\draw [arrow] (next_market.east) -- ++(2.5,0) |- node[near start, right] {Yes} (loop_start.east);
+\draw [arrow] (next_market) -- node[left] {No} (mixed);
+\draw [arrow] (mixed) -- (mixed_analysis);
+\draw [arrow] (mixed_analysis) -- (mixed_viz);
+\draw [arrow] (mixed_viz) -- (report);
+\draw [arrow] (report) -- (end);
+
+% GROUP BOXES
+\begin{scope}[on background layer]
+    \node[group, fit=(corr)(rmt)(dist)(ward)(poincare)(tree)(coupling), label={[font=\footnotesize\bfseries, text=gray]above left:Tree Construction}] {};
+    \node[group, fit=(bessel)(init_tensors)(contract)(env)(marginals)(reconstruct)(angles)(weights), label={[font=\footnotesize\bfseries, text=gray]above left:TN Pipeline (per $T$)}] {};
+\end{scope}
+
+\end{tikzpicture}
+}%
+\caption{Complete workflow of \texttt{ttn\_global\_markets.py}.  The outer loop iterates over 8 individual markets plus a mixed global portfolio.  The inner loop iterates over 6 temperatures.  Dashed boxes indicate logical groupings.}
+\label{fig:flowchart}
+\end{figure}
+
+\newpage
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 14: DETAILED TENSOR NETWORK CONTRACTION DIAGRAM
+% ██████████████████████████████████████████████████████████████
+\section{Tensor Network Contraction Diagram}
+\label{sec:tn_diagram}
+
+The following diagram shows the tensor network structure for a simple 4-asset example, illustrating the bottom-up contraction and top-down environment passes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    leaf/.style={circle, draw, fill=green!20, minimum size=1cm, font=\footnotesize},
+    internal/.style={circle, draw, fill=blue!20, minimum size=1cm, font=\footnotesize},
+    root/.style={circle, draw, fill=red!20, minimum size=1.2cm, font=\footnotesize\bfseries},
+    bond/.style={thick, blue!60!black},
+    envline/.style={thick, red!60!black, dashed},
+    label_style/.style={font=\tiny, midway, fill=white, inner sep=1pt},
+]
+
+% Nodes
+\node[root] (R) at (0, 4) {Root};
+\node[internal] (I1) at (-3, 2) {$T_1$};
+\node[internal] (I2) at (3, 2) {$T_2$};
+\node[leaf] (L1) at (-4.5, 0) {$A_1$};
+\node[leaf] (L2) at (-1.5, 0) {$A_2$};
+\node[leaf] (L3) at (1.5, 0) {$A_3$};
+\node[leaf] (L4) at (4.5, 0) {$A_4$};
+
+% Bonds (bottom-up)
+\draw[bond] (L1) -- (I1) node[label_style, left] {$n_1$};
+\draw[bond] (L2) -- (I1) node[label_style, right] {$n_2$};
+\draw[bond] (L3) -- (I2) node[label_style, left] {$n_3$};
+\draw[bond] (L4) -- (I2) node[label_style, right] {$n_4$};
+\draw[bond] (I1) -- (R) node[label_style, left] {$n_L$};
+\draw[bond] (I2) -- (R) node[label_style, right] {$n_R$};
+
+% Bottom-up arrows
+\draw[-{Stealth}, green!50!black, thick] (-6, 0) -- (-6, 2) node[midway, left, font=\footnotesize] {Bottom-up};
+\draw[-{Stealth}, green!50!black, thick] (-6, 2) -- (-6, 4) node[midway, left, font=\footnotesize] {contraction};
+
+% Top-down arrows
+\draw[-{Stealth}, red!50!black, thick] (6, 4) -- (6, 2) node[midway, right, font=\footnotesize] {Top-down};
+\draw[-{Stealth}, red!50!black, thick] (6, 2) -- (6, 0) node[midway, right, font=\footnotesize] {environment};
+
+% Equations
+\node[anchor=west, font=\footnotesize] at (-7.5, -1.5) {
+\begin{minipage}{15cm}
+\textbf{Bottom-up:} $C_1[n_L] = \sum_{n_1, n_2} T_1[n_L, n_1, n_2]\cdot C_{A_1}[n_1]\cdot C_{A_2}[n_2]$
+
+\textbf{Root:} $Z = \sum_{n_L, n_R} T_{\text{root}}[n_L, n_R]\cdot C_1[n_L]\cdot C_2[n_R]$
+
+\textbf{Top-down:} $E_{A_1}[n_1] = \sum_{n_L, n_2} T_1[n_L, n_1, n_2]\cdot E_1[n_L]\cdot C_{A_2}[n_2]$
+
+\textbf{Marginal:} $P_{A_1}[n] \propto C_{A_1}[n]\cdot E_{A_1}[n]$
+\end{minipage}
+};
+
+\end{tikzpicture}
+\caption{Tensor network for 4 assets.  Blue solid lines indicate bond indices (Fourier modes).  Green arrows: bottom-up contraction pass.  Red arrows: top-down environment pass.}
+\label{fig:tn_diagram}
+\end{figure}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 15: SUMMARY TABLE OF ALL CODE COMPONENTS
+% ██████████████████████████████████████████████████████████████
+\section{Summary of All Code Components}
+
+\begin{table}[H]
+\centering
+\caption{Complete inventory of classes, methods, and functions in \texttt{ttn\_global\_markets.py}.}
+\label{tab:inventory}
+\small
+\begin{tabular}{lllp{6.5cm}}
+\toprule
+\textbf{Component} & \textbf{Type} & \textbf{Lines} & \textbf{Purpose} \\
+\midrule
+\texttt{TreeNode} & dataclass & 121--131 & Node in the binary tree \\
+\midrule
+\texttt{TensorNetworkXY} & class & 133--289 & Build tree + Poincar\'{e} embed + init tensors \\
+\quad\texttt{\_\_init\_\_} & method & 136--147 & Initialise parameters and caches \\
+\quad\texttt{\_bessel\_coeffs} & method & 149--158 & Cached Bessel coefficient computation \\
+\quad\texttt{build\_from\_data} & method & 160--212 & Build tree from correlation matrix \\
+\quad\texttt{\_embed\_poincare} & method & 214--239 & Recursive Poincar\'{e} disk embedding \\
+\quad\texttt{\_hyperbolic\_distance} & method & 241--246 & Hyperbolic distance in Poincar\'{e} model \\
+\quad\texttt{\_compute\_depths} & method & 248--254 & DFS depth computation \\
+\quad\texttt{initialize\_tensors} & method & 256--289 & Build local tensors from Bessel coefficients \\
+\midrule
+\texttt{TNContractor} & class & 292--400 & Contract TN, compute environments and marginals \\
+\quad\texttt{contract} & method & 300--309 & Bottom-up contraction $\to \ln Z$ \\
+\quad\texttt{\_contract\_node} & method & 311--341 & Contract single node \\
+\quad\texttt{\_pad} & method & 343--351 & Pad/trim tensor dimensions \\
+\quad\texttt{compute\_environment} & method & 353--360 & Top-down environment pass \\
+\quad\texttt{\_push\_env} & method & 362--387 & Push environment to children \\
+\quad\texttt{get\_marginals} & method & 389--400 & Compute normalised marginals \\
+\midrule
+\texttt{TNPortfolioOptimizer} & class & 403--491 & Full optimisation pipeline \\
+\quad\texttt{optimize} & method & 409--456 & Run for multiple temperatures \\
+\quad\texttt{\_extract\_weights} & method & 458--491 & Marginals $\to$ portfolio weights \\
+\midrule
+\texttt{download\_market\_data} & function & 498--540 & Yahoo Finance data download \\
+\texttt{generate\_synthetic\_data} & function & 543--588 & Synthetic fallback (single market) \\
+\texttt{analyze\_market} & function & 595--766 & Full analysis for one market \\
+\texttt{create\_mixed\_global\_portfolio} & function & 769--799 & Random selection across markets \\
+\texttt{analyze\_mixed\_global\_portfolio} & function & 802--1075 & Full analysis for mixed portfolio \\
+\texttt{generate\_synthetic\_mixed\_data} & function & 1078--1141 & Synthetic fallback (mixed) \\
+\texttt{save\_summary\_report} & function & 1144--1199 & Text summary report \\
+\texttt{main} & function & 1202--1264 & Entry point \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ██████████████████████████████████████████████████████████████
+% SECTION 16: APPENDIX
+% ██████████████████████████████████████████████████████████████
+\appendix
+\section{Modified Bessel Functions: Properties and Asymptotics}
+\label{app:bessel}
+
+The modified Bessel function of the first kind $I_n(x)$ has the integral representation:
+\begin{equation}
+    I_n(x) = \frac{1}{\pi}\int_0^\pi e^{x\cos\theta}\cos(n\theta)\,d\theta.
+\end{equation}
+
+Key properties used in the code:
+\begin{align}
+    I_n(x) &= I_{-n}(x) && \text{(used to fill negative modes from positive)}, \\
+    I_0(0) &= 1, \quad I_n(0) = 0 \text{ for } n\neq 0 && \text{(zero coupling/field: uniform distribution)}, \\
+    I_n(x) &\sim \frac{e^x}{\sqrt{2\pi x}} && \text{as } x\to\infty \text{ (all modes grow, but ratios stabilise)}, \\
+    I_n(x) &\sim \frac{1}{n!}\left(\frac{x}{2}\right)^n && \text{as } x\to 0 \text{ (higher modes vanish faster)}.
+\end{align}
+
+The last property justifies the truncation at $N_{\max}=8$: for moderate $\beta J$, $I_n(\beta J)$ becomes negligibly small for $|n| > 8$.
+
+\section{Ward's Linkage: Formal Definition}
+\label{app:ward}
+
+Ward's method defines the distance between clusters $A$ and $B$ as the increase in total within-cluster sum of squares upon merging:
+\begin{equation}
+    d(A, B) = \sqrt{\frac{2\,|A|\,|B|}{|A|+|B|}}\;\|\bar{x}_A - \bar{x}_B\|_2,
+\end{equation}
+where $\bar{x}_A, \bar{x}_B$ are the cluster centroids and $|A|, |B|$ are the cluster sizes.
+
+SciPy's \texttt{linkage(X, method='ward')} expects a condensed distance matrix (upper triangle in row-major order) and returns an $(N-1)\times 4$ array:
+\[
+    \texttt{linkage\_matrix}[k] = [i_k, j_k, d_k, c_k],
+\]
+where clusters $i_k$ and $j_k$ are merged at distance $d_k$ into a new cluster of size $c_k$ with ID $N+k$.
+
+\section{Poincar\'{e} Disk: Curvature and Volume Growth}
+\label{app:poincare_detail}
+
+The Poincar\'{e} disk has constant negative Gaussian curvature $K=-1$.  The area of a hyperbolic circle of radius $r$ is:
+\begin{equation}
+    A(r) = 2\pi(\cosh r - 1) \approx \pi e^r \quad \text{for large } r.
+\end{equation}
+
+This exponential volume growth explains why the Poincar\'{e} disk can faithfully embed trees: a binary tree of depth $d$ has $2^d$ leaves, and the disk at radius $r$ has room for $\sim e^r$ points---matching for $r \approx d\ln 2$.
+
+\end{document}

@@ -1,0 +1,501 @@
+\documentclass[12pt, a4paper]{article}
+
+% PACKAGES
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{physics}
+\usepackage{bbm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, decorations.pathreplacing, fit, backgrounds}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+
+% STYLE
+\hypersetup{colorlinks=true, linkcolor=blue!70!black, citecolor=green!50!black, urlcolor=blue!60!black}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small PINN-Enhanced TTN Global Markets}
+\fancyhead[R]{\small\thepage}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{blue!70!black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue!50!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{blue!40!black}}{\thesubsubsection}{1em}{}
+
+% CODE STYLE
+\definecolor{codebg}{HTML}{F7F7F7}
+\definecolor{codecomment}{HTML}{6A737D}
+\definecolor{codekeyword}{HTML}{D73A49}
+\definecolor{codestring}{HTML}{032F62}
+\lstdefinestyle{pythonstyle}{
+    language=Python, backgroundcolor=\color{codebg}, basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekeyword}\bfseries, stringstyle=\color{codestring},
+    commentstyle=\color{codecomment}\itshape, numberstyle=\tiny\color{gray},
+    numbers=left, numbersep=8pt, frame=single, rulecolor=\color{gray!30},
+    breaklines=true, tabsize=4, showstringspaces=false, captionpos=b,
+    xleftmargin=2em, framexleftmargin=1.5em, columns=fullflexible,
+    morekeywords={self, True, False, None, as, with}, literate={*}{{\char42}}1
+}
+\lstset{style=pythonstyle}
+
+% ENVIRONMENTS
+\newtheorem{definition}{Definition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}{Remark}[section]
+\newtcolorbox{keypoint}[1][]{colback=blue!5!white, colframe=blue!60!black, fonttitle=\bfseries, title={Key Point}, #1}
+\newtcolorbox{mathbox}[1][]{colback=green!3!white, colframe=green!50!black, fonttitle=\bfseries, title={Mathematical Detail}, #1}
+\newtcolorbox{warningbox}[1][]{colback=red!5!white, colframe=red!60!black, fonttitle=\bfseries, title={Important Note}, #1}
+\newtcolorbox{pinnbox}[1][]{colback=orange!5!white, colframe=orange!60!black, fonttitle=\bfseries, title={PINN Integration}, #1}
+
+\begin{document}
+
+% TITLE PAGE
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Huge\bfseries\color{blue!70!black}
+PINN-Enhanced Tensor Network\\[0.3cm]
+Portfolio Optimisation\\[0.2cm]
+for Global Markets}\\[1.5cm]
+
+{\Large\itshape Physics-Informed Neural Networks $\times$ XY Model\\[0.2cm]
+$\times$ Fourier--Bessel Expansion $\times$ HOTRG Contraction\\[0.2cm]
+on the Poincar\'{e} Disk}\\[1.5cm]
+
+{\large Five PINN Integration Points:}\\[0.3cm]
+\begin{enumerate}[label=\arabic*., leftmargin=2cm]
+    \item Neural External Fields $h_i = f_\theta(\text{features}_i)$
+    \item Adaptive Temperature $\beta = \text{softplus}(\text{NN}(\text{regime}))$
+    \item Neural Coupling Decay $J_{ij} = g_\theta(d_{\mathbb{H}})$
+    \item Neural Spectral Cleaning $\tilde{\Lambda} = f_\theta(\Lambda)$
+    \item Neural Free Energy Surrogate $F_\theta(\Sigma, \mu, T)$
+\end{enumerate}
+
+\vfill
+{\large\today}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+This document provides a comprehensive technical explanation of \texttt{ttn\_global\_markets\_pinn.py}, which extends the base tensor-network portfolio optimisation framework with five \textbf{Physics-Informed Neural Network} (PINN) integration points.
+
+The base system maps portfolio optimisation onto a classical XY model on a hierarchical tree, using Fourier--Bessel tensor networks for exact inference.  The PINN extensions replace hard-coded components with learnable neural surrogates, each constrained by physical laws to prevent overfitting and ensure interpretability.
+
+\subsection{Phased Integration Strategy}
+
+\begin{enumerate}
+    \item \textbf{Phase 1 (Minimal intrusion):} Learn external fields $h_i$ and regime-dependent temperature $\beta$.  The TN physics (tree, contraction, marginals) remains untouched.
+    \item \textbf{Phase 2 (Structural learning):} Learn the coupling decay law $g_\theta(d_{\mathbb{H}})$, replacing the hard-coded exponential.
+    \item \textbf{Phase 3 (Advanced):} Neural spectral cleaning and neural free-energy surrogate with thermodynamic constraints.
+\end{enumerate}
+
+
+% ══════════════════════════════════════════════════════════════
+\section{Mathematical Background (Summary)}
+\label{sec:math}
+
+We briefly recall the core mathematics; see the base document for full derivations.
+
+\subsection{XY Model and Fourier--Bessel Expansion}
+
+The Hamiltonian is
+\begin{equation}
+    \mathcal{H}[\{\theta_i\}] = -\sum_{(i,j)\in E} J_{ij}\cos(\theta_i - \theta_j) - \sum_i h_i\cos(\theta_i - \phi),
+\end{equation}
+with partition function $Z = \int \prod_i \frac{d\theta_i}{2\pi}\,e^{-\beta\mathcal{H}}$.  The Boltzmann weight factorises via
+\begin{equation}
+    e^{\beta J\cos\theta} = \sum_{n=-N}^{N} I_n(\beta J)\,e^{in\theta},
+\end{equation}
+giving local tensors in the truncated Fourier basis with bond dimension $D = 2N_{\max}+1 = 17$.
+
+\subsection{Hierarchical Clustering, Poincar\'{e} Disk, and RMT Cleaning}
+
+Assets are clustered via Ward's method on correlation-distance $d_{ij} = \sqrt{(1-\rho_{ij})/2}$, embedded into the Poincar\'{e} disk $\mathbb{D}$, and Mar\v{c}enko--Pastur eigenvalue clipping is applied to denoise the sample correlation matrix before tree construction.
+
+
+% ══════════════════════════════════════════════════════════════
+\section{PINN Integration Point 1: Neural External Fields}
+\label{sec:pinn_field}
+
+\subsection{Motivation}
+
+In the base code, the external field is set naively:
+\begin{equation}
+    h_i = \frac{\mu_i - \min_j \mu_j}{\max_j \mu_j - \min_j \mu_j},
+\end{equation}
+a simple min--max normalisation of the mean return.  This ignores higher-order information (volatility, skewness, momentum, drawdown) and is susceptible to estimation noise.
+
+\subsection{PINN Formulation}
+
+We replace the static assignment with a learned mapping:
+\begin{equation}
+    h_i = f_\theta(\mathbf{x}_i), \qquad \mathbf{x}_i \in \mathbb{R}^7,
+    \label{eq:pinn_field}
+\end{equation}
+where the feature vector $\mathbf{x}_i$ contains:
+\begin{center}
+\begin{tabular}{clc}
+\toprule
+\textbf{Index} & \textbf{Feature} & \textbf{Formula} \\
+\midrule
+0 & Annualised mean return & $\bar{r}_i \times 252$ \\
+1 & Annualised volatility & $\sigma_i \times \sqrt{252}$ \\
+2 & Skewness & $\mathbb{E}[(r_i - \bar{r}_i)^3]/\sigma_i^3$ \\
+3 & Excess kurtosis & $\mathbb{E}[(r_i - \bar{r}_i)^4]/\sigma_i^4 - 3$ \\
+4 & 60-day momentum & $\sum_{t=T-60}^{T} r_{i,t}$ \\
+5 & 20-day momentum & $\sum_{t=T-20}^{T} r_{i,t}$ \\
+6 & Maximum drawdown & $\min_t [\sum_{\tau\leq t} r_{i,\tau} - \max_{s\leq t}\sum_{\tau\leq s} r_{i,\tau}]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The network architecture is $7 \to 32 \to 32 \to 1$ with $\tanh$ activations and a final sigmoid to ensure $h_i \in [0,1]$.
+
+\subsection{Physics-Constrained Loss}
+
+The training loss is:
+\begin{equation}
+    \mathcal{L} = \underbrace{\frac{1}{BN}\sum_{b,i}(f_\theta(\mathbf{x}_i^{(b)}) - h_i^{*,(b)})^2}_{\text{prediction loss}}
+    + \lambda_1 \underbrace{\frac{1}{B}\sum_{b}\|\mathbf{h}^{(b+1)} - \mathbf{h}^{(b)}\|^2}_{\text{temporal smoothness}}
+    + \lambda_2 \underbrace{\frac{1}{BN}\sum_{b,i} h_i^2}_{\text{L2 regularisation}}
+    + \lambda_3 \underbrace{(\bar{h} - 0.5)^2}_{\text{budget conservation}},
+    \label{eq:pinn_field_loss}
+\end{equation}
+where $h_i^{*,(b)}$ is the normalised forward return in rolling window $b$, and $\lambda_1=0.1$, $\lambda_2=0.01$, $\lambda_3=0.005$.
+
+\begin{pinnbox}
+The temporal smoothness term enforces that consecutive predictions vary slowly---analogous to a smoothness prior on the RG flow of coupling constants.  The budget conservation term prevents the network from assigning extreme fields that would dominate the Boltzmann distribution.
+\end{pinnbox}
+
+
+% ══════════════════════════════════════════════════════════════
+\section{PINN Integration Point 2: Adaptive Temperature}
+\label{sec:pinn_temp}
+
+\subsection{Motivation}
+
+The base code sweeps over fixed temperatures $T \in \{0.1, 0.5, 1, 2, 5, 10\}$.  In reality, the optimal temperature depends on the market regime.
+
+\subsection{Formulation}
+
+\begin{equation}
+    \beta = \text{softplus}\!\bigl(\text{NN}_\psi(\mathbf{r})\bigr), \qquad \beta > 0,
+    \label{eq:adaptive_beta}
+\end{equation}
+where $\mathbf{r} \in \mathbb{R}^5$ is a regime-feature vector:
+\[
+    \mathbf{r} = [\sigma_{\text{port}},\;\bar{\rho},\;\text{vol-of-vol},\;\lambda_{\max}/\bar{\lambda},\;\text{dispersion}].
+\]
+
+The softplus activation $\text{softplus}(x) = \ln(1+e^x)$ ensures strict positivity of $\beta$.
+
+\subsection{Training}
+
+The model is trained on rolling sub-periods of the training data.  For each sub-window:
+\begin{enumerate}
+    \item Compute regime features $\mathbf{r}$.
+    \item Evaluate softmax portfolios at all fixed temperatures on forward data.
+    \item Record the temperature $T^*$ that maximises forward Sharpe ratio.
+    \item Train $\text{NN}_\psi$ to predict $\beta^* = 1/T^*$.
+\end{enumerate}
+
+\begin{keypoint}
+At inference time, the adaptive temperature is added to the fixed sweep, so the system evaluates both the learned regime-optimal temperature \emph{and} the standard grid for comparison.
+\end{keypoint}
+
+
+% ══════════════════════════════════════════════════════════════
+\section{PINN Integration Point 3: Neural Coupling Decay}
+\label{sec:pinn_coupling}
+
+\subsection{Motivation}
+
+The base code uses a hard-coded exponential:
+\begin{equation}
+    J_{ij} = e^{-\alpha\,d_{\mathbb{H}}(z_i, z_j)}.
+\end{equation}
+This assumes a specific functional form.  In practice, the true coupling may be stretched-exponential, power-law, or multi-scale.
+
+\subsection{Formulation}
+
+\begin{equation}
+    J_{ij} = g_\theta(d_{\mathbb{H}}), \qquad g_\theta : \mathbb{R}_{\geq 0} \to \mathbb{R}_{> 0},
+    \label{eq:neural_coupling}
+\end{equation}
+implemented as a $1 \to 16 \to 16 \to 1$ network with softplus output.
+
+\subsection{Physics Constraints}
+
+\begin{align}
+    &\text{Positivity:} && J_{ij} > 0 \quad \text{(enforced by softplus)}, \\
+    &\text{Monotonic decrease:} && \frac{dg_\theta}{dd_{\mathbb{H}}} \leq 0 \quad \text{(gradient penalty)}, \\
+    &\text{Smoothness:} && \text{penalise} \;\|\nabla^2 g_\theta\|.
+\end{align}
+
+The training loss is:
+\begin{equation}
+    \mathcal{L} = \underbrace{\|g_\theta(d) - e^{-\alpha d}\|^2}_{\text{fit to exponential prior}}
+    + 0.1\;\underbrace{\mathbb{E}\bigl[\text{ReLU}\bigl(\tfrac{dg_\theta}{dd}\bigr)\bigr]}_{\text{monotonicity penalty}}
+    + 0.01\;\underbrace{\text{smoothness}}_{\text{regularisation}}.
+\end{equation}
+
+\begin{mathbox}[title={Why This Matters}]
+The neural coupling can discover that certain market pairs have power-law rather than exponential decay.  For example, assets in the same sector but different countries may exhibit a two-scale coupling that a single exponential cannot capture.
+\end{mathbox}
+
+
+% ══════════════════════════════════════════════════════════════
+\section{PINN Integration Point 4: Neural Spectral Cleaning}
+\label{sec:pinn_spectral}
+
+\subsection{Motivation}
+
+Rigid Mar\v{c}enko--Pastur clipping replaces all noise eigenvalues with their average.  This is a blunt instrument that discards potentially useful structure within the noise band.
+
+\subsection{Formulation}
+
+\begin{equation}
+    \tilde{\lambda}_i = f_\phi(\lambda_i, q), \qquad q = N/T,
+    \label{eq:neural_spectral}
+\end{equation}
+where $f_\phi$ is a $2 \to 32 \to 32 \to 1$ network with softplus output.
+
+\subsection{Constraints}
+
+\begin{align}
+    &\text{Positivity:} && \tilde{\lambda}_i > 0, \\
+    &\text{Trace preservation:} && \sum_i \tilde{\lambda}_i = N, \\
+    &\text{Signal fidelity:} && \text{extra weight on top eigenvalues}.
+\end{align}
+
+Training uses synthetic block-structured correlation matrices with known ground-truth eigenvalues.
+
+\begin{pinnbox}
+Unlike rigid MP clipping, the neural spectral cleaner can learn that certain eigenvalues slightly above $\lambda_+$ are still noisy (false signals), or that certain eigenvalues within the MP bulk carry weak but genuine signal.  This is \emph{learned spectral denoising}, not rigid thresholding.
+\end{pinnbox}
+
+
+% ══════════════════════════════════════════════════════════════
+\section{PINN Integration Point 5: Neural Free Energy Surrogate}
+\label{sec:pinn_free_energy}
+
+\subsection{Motivation}
+
+The TN contraction computes $F = -T\ln Z$ exactly (up to Fourier truncation).  A neural surrogate enables:
+\begin{itemize}
+    \item Fast interpolation to arbitrary temperatures.
+    \item Gradient-based optimisation of $T$ via $\partial F/\partial T$.
+    \item Extrapolation to unseen $({\Sigma}, {\mu})$ regimes.
+\end{itemize}
+
+\subsection{Formulation}
+
+\begin{equation}
+    F_\chi(\mathbf{s}, T), \qquad \mathbf{s} \in \mathbb{R}^8, \; T > 0,
+\end{equation}
+where $\mathbf{s}$ summarises the covariance and return structure:
+\[
+    \mathbf{s} = [\bar{\lambda},\;\sigma_\lambda,\;\lambda_{\max},\;\text{tr}(\Sigma),\;\bar{\mu},\;\sigma_\mu,\;\mu_{\max},\;\mu_{\min}].
+\]
+
+\subsection{Thermodynamic Constraint}
+
+The fundamental identity $\partial F/\partial T = -S$ (with entropy $S \geq 0$) gives:
+\begin{equation}
+    \frac{\partial F_\chi}{\partial T} \leq 0.
+    \label{eq:thermo_constraint}
+\end{equation}
+
+This is enforced as a penalty in the loss:
+\begin{equation}
+    \mathcal{L} = \underbrace{\|F_\chi - F_{\text{TN}}\|^2}_{\text{reconstruction}}
+    + 0.1\;\underbrace{\mathbb{E}\!\left[\text{ReLU}\!\left(\frac{\partial F_\chi}{\partial T}\right)\right]}_{\text{thermodynamic penalty}}.
+\end{equation}
+
+\begin{warningbox}
+The gradient $\partial F_\chi/\partial T$ is computed via PyTorch autograd, making the thermodynamic constraint fully differentiable and exactly enforceable during training.
+\end{warningbox}
+
+
+% ══════════════════════════════════════════════════════════════
+\section{Computational Pipeline}
+\label{sec:pipeline}
+
+The full PINN-enhanced pipeline for each market is:
+
+\begin{enumerate}
+    \item \textbf{Data loading:} Download or generate synthetic price data.
+    \item \textbf{Feature extraction:} Compute per-asset features $\mathbf{x}_i$ and regime features $\mathbf{r}$.
+    \item \textbf{Phase 1a training:} Train PINN external field $f_\theta$ on rolling windows.
+    \item \textbf{Phase 1b training:} Train adaptive temperature $\beta_\psi(\mathbf{r})$ on sub-period Sharpe optimality.
+    \item \textbf{Preliminary tree build:} Build a quick TN to obtain Poincar\'{e} positions.
+    \item \textbf{Phase 2 training:} Train neural coupling $g_\theta(d_{\mathbb{H}})$ on position pairs.
+    \item \textbf{Phase 3a training:} Train spectral cleaner $f_\phi(\lambda, q)$ on synthetic data.
+    \item \textbf{PINN-enhanced optimisation:}
+    \begin{enumerate}[label=\alph*.]
+        \item Compute and clean correlation matrix (neural or MP).
+        \item Determine adaptive temperature + fixed grid.
+        \item For each temperature: build PINN-enhanced TN $\to$ contract $\to$ marginals $\to$ weights.
+    \end{enumerate}
+    \item \textbf{Phase 3b training:} Train free energy surrogate $F_\chi$ on TN-computed values.
+    \item \textbf{Out-of-sample evaluation and visualisation.}
+\end{enumerate}
+
+
+% ══════════════════════════════════════════════════════════════
+\section{Computational Complexity}
+\label{sec:complexity}
+
+\begin{center}
+\begin{tabular}{llp{6cm}}
+\toprule
+\textbf{Operation} & \textbf{Complexity} & \textbf{Notes} \\
+\midrule
+Feature extraction & $O(TN)$ & Linear scan of returns \\
+PINN external field training & $O(E \cdot W \cdot N \cdot d_h)$ & $E$ epochs, $W$ windows, $d_h$ hidden dim \\
+Adaptive temp training & $O(E \cdot W \cdot n_T)$ & $n_T$ temperatures per window \\
+Neural coupling training & $O(E \cdot N^2 \cdot d_h)$ & $N^2$ distance pairs \\
+Spectral cleaner training & $O(E \cdot (N^3 + N \cdot d_h))$ & Synthetic data generation + NN \\
+Neural spectral clean & $O(N^3)$ & Eigendecomposition \\
+RMT clean (fallback) & $O(N^3)$ & Eigendecomposition \\
+Ward clustering & $O(N^2\log N)$ & Per temperature \\
+Poincar\'{e} embedding & $O(N)$ & DFS traversal \\
+Tensor initialisation & $O(N \cdot D^3)$ & Sparse: $\sim D^2$ non-zero \\
+TN contraction & $O(N \cdot D^2)$ & Per temperature \\
+Environment pass & $O(N \cdot D^2)$ & Per temperature \\
+Free energy training & $O(E \cdot n_T \cdot d_h)$ & Small input dimension \\
+\midrule
+\textbf{Total per market} & $O(N^3 + E \cdot W \cdot N \cdot d_h)$ & PINN training dominates \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With $N=30$, $T=500$, $d_h=32$, $E=200$, training takes seconds on a modern GPU; the TN contraction is negligible.
+
+
+% ══════════════════════════════════════════════════════════════
+\section{Theoretical Connections}
+\label{sec:theory}
+
+\subsection{PINNs as Constrained Variational Ansatz}
+
+Each PINN component can be viewed as a variational ansatz over a function space, with physics constraints acting as penalty terms that restrict the search to physically plausible solutions.  This is directly analogous to the variational principle in statistical mechanics, where the free energy provides an upper bound that is minimised over a family of trial distributions.
+
+\subsection{Neural Coupling as Learned RG Flow}
+
+The neural coupling $g_\theta(d_{\mathbb{H}})$ can be interpreted as a learned renormalisation-group (RG) flow: as the hyperbolic distance increases (corresponding to coarser scales in the market hierarchy), the coupling strength evolves according to a neural ``beta function'' rather than a fixed exponential.
+
+\subsection{Adaptive Temperature as Market Thermostat}
+
+The adaptive $\beta(\mathbf{r})$ acts as a thermostat that adjusts the exploration-exploitation tradeoff in response to market conditions.  During crises (high $\sigma_{\text{port}}$, high $\bar{\rho}$), the model learns to increase $\beta$ (lower $T$), concentrating weight on the most robust assets.
+
+\subsection{Neural Spectral Cleaning as UV Regularisation}
+
+The neural spectral cleaner generalises the sharp MP cutoff into a smooth, learned spectral filter.  In field-theory language, this replaces a hard UV cutoff with a smooth regulator function---preserving more information while still suppressing noise.
+
+\subsection{Thermodynamic Consistency of the Free Energy Surrogate}
+
+The constraint $\partial F/\partial T = -S \leq 0$ ensures that the neural surrogate respects the second law of thermodynamics.  This prevents the surrogate from predicting non-physical behaviour such as entropy-decreasing processes.
+
+
+% ══════════════════════════════════════════════════════════════
+\section{Summary of All Code Components}
+
+\begin{table}[H]
+\centering
+\caption{Complete inventory of the PINN-enhanced codebase.}
+\small
+\begin{tabular}{llp{7cm}}
+\toprule
+\textbf{Component} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+\texttt{PINNExternalField} & nn.Module & Learn $h_i = f_\theta(\mathbf{x}_i)$ \\
+\texttt{NeuralCouplingFunction} & nn.Module & Learn $J = g_\theta(d_{\mathbb{H}})$ \\
+\texttt{AdaptiveTemperature} & nn.Module & Learn $\beta = \text{softplus}(\text{NN}(\mathbf{r}))$ \\
+\texttt{NeuralSpectralCleaner} & nn.Module & Learn $\tilde{\lambda} = f_\phi(\lambda, q)$ \\
+\texttt{NeuralFreeEnergy} & nn.Module & Learn $F_\chi(\mathbf{s}, T)$ \\
+\midrule
+\texttt{extract\_asset\_features} & function & 7-dim per-asset features \\
+\texttt{extract\_regime\_features} & function & 5-dim market regime vector \\
+\midrule
+\texttt{train\_pinn\_external\_field} & function & Rolling-window training for $f_\theta$ \\
+\texttt{train\_neural\_coupling} & function & Monotonic coupling training for $g_\theta$ \\
+\texttt{train\_adaptive\_temperature} & function & Sub-period Sharpe-optimal $\beta$ \\
+\texttt{train\_spectral\_cleaner} & function & Synthetic-data spectral training \\
+\texttt{train\_neural\_free\_energy} & function & Thermodynamically-constrained $F_\chi$ \\
+\midrule
+\texttt{TreeNode} & dataclass & Binary tree node (unchanged) \\
+\texttt{TensorNetworkXY} & class & TN with PINN hooks for $h_i$ and $J_{ij}$ \\
+\texttt{TNContractor} & class & Bottom-up / top-down contraction (unchanged) \\
+\texttt{PINNPortfolioOptimizer} & class & Full PINN-enhanced optimiser \\
+\midrule
+\texttt{rmt\_clean\_correlation} & function & MP eigenvalue clipping (fallback) \\
+\texttt{neural\_spectral\_clean} & function & Neural spectral denoising \\
+\texttt{download\_market\_data} & function & Yahoo Finance data download \\
+\texttt{generate\_synthetic\_data} & function & Synthetic fallback \\
+\texttt{analyze\_market\_pinn} & function & Full PINN analysis per market \\
+\texttt{main} & function & Entry point \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ══════════════════════════════════════════════════════════════
+\appendix
+\section{PINN Loss Functions: Complete Reference}
+
+\begin{align}
+    \mathcal{L}_{\text{field}} &= \text{MSE}(f_\theta(\mathbf{x}), h^*) + 0.1\|\Delta_t h\|^2 + 0.01\|h\|^2 + 0.005(\bar{h}-0.5)^2, \\
+    \mathcal{L}_{\text{coupling}} &= \text{MSE}(g_\theta(d), e^{-\alpha d}) + 0.1\,\mathbb{E}[\text{ReLU}(g'_\theta)] + 0.01\|\Delta g\|^2, \\
+    \mathcal{L}_{\text{temp}} &= \text{MSE}(\beta_\psi(\mathbf{r}), \beta^*), \\
+    \mathcal{L}_{\text{spectral}} &= \text{MSE}(\tilde{\lambda}, \lambda_{\text{true}}) + 0.1(\text{tr}(\tilde{\Lambda})-N)^2 + 0.5\,\text{MSE}(\tilde{\lambda}_{\text{top3}}, \lambda_{\text{true,top3}}), \\
+    \mathcal{L}_{\text{free}} &= \text{MSE}(F_\chi, F_{\text{TN}}) + 0.1\,\mathbb{E}[\text{ReLU}(\partial F_\chi/\partial T)].
+\end{align}
+
+\section{Hyperparameter Defaults}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Default} \\
+\midrule
+Coupling decay & $\alpha$ & 0.5 \\
+Reference direction & $\phi$ & 0.0 \\
+Fourier truncation & $N_{\max}$ & 8 \\
+Bond dimension & $D$ & 17 \\
+PINN learning rate & -- & $10^{-3}$ \\
+External field epochs & -- & 200 \\
+Coupling epochs & -- & 150 \\
+Temperature epochs & -- & 150 \\
+Spectral cleaner epochs & -- & 200 \\
+Free energy epochs & -- & 300 \\
+Rolling window lookback & -- & 120 days \\
+Forward horizon & -- & 20 days \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

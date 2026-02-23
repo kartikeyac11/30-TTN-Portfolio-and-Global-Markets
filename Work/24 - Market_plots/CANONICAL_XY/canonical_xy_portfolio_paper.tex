@@ -1,0 +1,533 @@
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+% Page geometry
+\geometry{margin=1in}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Canonical XY Model Portfolio Optimization}
+\lhead{K. Chowdhry}
+\cfoot{\thepage}
+
+% Custom colors
+\definecolor{darkblue}{RGB}{0,51,102}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkblue,
+    urlcolor=darkblue
+}
+
+% Title formatting
+\titleformat{\section}{\Large\bfseries\color{darkblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+
+% Theorem environments
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{\vspace{-1cm}\textbf{Canonical XY Model Portfolio Optimization\\on Hyperbolic Geometry}\\[0.5cm]
+\large A Statistical Mechanics Approach to Asset Allocation}
+
+\author{\textbf{Kartikeya Chowdhry, Sai Punitha Jajam}\\[0.3cm]
+\small January 2026}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a novel portfolio optimization framework that combines the classical XY spin model from statistical mechanics with hyperbolic geometry. Assets are embedded into the Poincar\'{e} disk using hierarchical clustering of correlation structures, and portfolio weights emerge from a Boltzmann distribution over spin configurations. The temperature parameter $T$ controls a phase transition between concentrated (ferromagnetic) and diversified (paramagnetic) portfolios, providing a physics-grounded approach to the risk-return tradeoff. We validate the model on five global equity markets: S\&P 500, FTSE 100, DAX 40, Nikkei 225, and Hang Seng, demonstrating competitive out-of-sample performance against traditional benchmarks.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=============================================================================
+\section{Introduction}
+%=============================================================================
+
+Portfolio optimization is a fundamental problem in quantitative finance, traditionally approached through Markowitz mean-variance optimization. However, this classical framework suffers from several limitations, including sensitivity to estimation errors and the assumption of normally distributed returns.
+
+In this work, we propose an alternative approach inspired by statistical mechanics. The XY model is a classical spin model where each spin is a 2D unit vector (equivalently, an angle $\theta \in [0, 2\pi)$). By interpreting assets as spins on a hyperbolic manifold, we can leverage the rich structure of phase transitions to navigate the risk-return tradeoff.
+
+\subsection{Key Contributions}
+
+\begin{itemize}
+    \item \textbf{Hyperbolic Embedding}: We embed the hierarchical structure of asset correlations into the Poincar\'{e} disk, a model of 2D hyperbolic space.
+    \item \textbf{XY Model Hamiltonian}: We define a spin Hamiltonian with hyperbolic distance-dependent couplings and return-based external fields.
+    \item \textbf{Phase Transition Interpretation}: Temperature controls diversification---high $T$ yields equal-weighted portfolios, low $T$ yields concentrated portfolios.
+    \item \textbf{Global Validation}: We test on five major global equity indices with out-of-sample performance analysis.
+\end{itemize}
+
+%=============================================================================
+\section{Mathematical Framework}
+%=============================================================================
+
+\subsection{The XY Model}
+
+The XY model is a classical spin model where each spin $i$ is characterized by an angle $\theta_i \in [0, 2\pi)$. The standard Hamiltonian is:
+\begin{equation}
+    H = -J \sum_{\langle ij \rangle} \cos(\theta_i - \theta_j)
+\end{equation}
+which favors alignment of neighboring spins.
+
+Key features of the XY model include:
+\begin{itemize}
+    \item Continuous $O(2)$ symmetry (rotation invariance)
+    \item In 2D lattices: Berezinskii-Kosterlitz-Thouless (BKT) transition
+    \item In mean-field approximation: Ferromagnetic ordering below an effective $T_c$
+\end{itemize}
+
+\textbf{Important distinction:} The model we develop is an XY spin system defined on a weighted complete graph (with hyperbolic distance-dependent couplings) rather than a regular lattice. This means classical results such as the Mermin--Wagner theorem and BKT physics do not directly apply; instead, the system exhibits mean-field-like behavior characteristic of fully-connected spin models.
+
+\subsection{Hyperbolic Geometry}
+
+The Poincar\'{e} disk is a model of 2D hyperbolic space with the following properties:
+\begin{itemize}
+    \item Negative curvature ($K = -1$)
+    \item Trees embed isometrically (perfect for hierarchical data)
+    \item The hyperbolic distance between points $z_1, z_2$ is:
+\end{itemize}
+\begin{equation}
+    d_H(z_1, z_2) = \text{arccosh}\left(1 + \frac{2|z_1 - z_2|^2}{(1-|z_1|^2)(1-|z_2|^2)}\right)
+\end{equation}
+
+For financial correlations, this is particularly relevant because:
+\begin{itemize}
+    \item Assets cluster hierarchically (sectors $\to$ industries $\to$ companies)
+    \item Hyperbolic space naturally captures tree-like structure
+    \item Ward clustering produces ultrametric distances that embed well in hyperbolic space
+\end{itemize}
+
+\textbf{Modeling choice:} Hyperbolic geometry is used as an \emph{inductive bias} reflecting hierarchical correlation structure, not as a literal spatial manifold on which assets reside. The Poincar\'{e} disk embedding provides a principled way to translate correlation-based distances into coupling strengths, but other embedding choices (e.g., Euclidean with appropriate metrics) could also be explored.
+
+%=============================================================================
+\section{The Canonical XY Portfolio Model}
+%=============================================================================
+
+\subsection{Hamiltonian}
+
+We define the portfolio Hamiltonian as:
+\begin{equation}
+\boxed{
+    H(\{\theta\}) = -\sum_{i<j} J_0 e^{-\alpha d_H(i,j)} \cos(\theta_i - \theta_j) - \sum_i h_i \cos(\theta_i)
+}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item \textbf{First term}: XY spin-spin interaction with hyperbolic couplings $J_{ij} = J_0 e^{-\alpha d_H(i,j)}$
+    \item \textbf{Second term}: External field $h_i$ proportional to expected returns
+    \item $d_H(i,j)$: Hyperbolic distance between assets $i$ and $j$
+    \item $\alpha$: Decay rate for coupling strength
+\end{itemize}
+
+\subsection{Free Energy}
+
+We work with a \textbf{variational (mean-field) free energy} defined over the induced portfolio weights rather than the full configuration space of spin angles. This approach optimizes over the probability distribution of asset allocations, treating the weights $\{w_i\}$ as the fundamental variational parameters.
+
+The free energy functional is:
+\begin{equation}
+\boxed{
+    F = \sum_i w_i \langle H_i \rangle + \frac{1}{\beta} \sum_i w_i \log(w_i)
+}
+\end{equation}
+
+This takes the standard thermodynamic form $F = \langle E \rangle - T \cdot S$, where:
+\begin{itemize}
+    \item $\langle H_i \rangle$ is the local energy for spin $i$
+    \item The second term is the \textbf{Shannon entropy} (equivalently, Gibbs entropy) of the portfolio weight distribution: $S = -\sum_i w_i \log w_i$. This grounds our method in Jaynes' maximum entropy principle \cite{jaynes1957}, providing a principled regularization rather than an ad-hoc penalty.
+    \item $\beta = 1/T$ is the inverse temperature
+\end{itemize}
+
+The variational interpretation resolves potential confusion: we are \emph{not} computing partition functions over all spin configurations, but rather optimizing a mean-field objective that couples spin angles to induced portfolio weights.
+
+\subsection{Portfolio Weights}
+
+Portfolio weights are defined as a \textbf{Boltzmann projection} of spin alignment along the external field direction (conventionally $\theta = 0$):
+\begin{equation}
+\boxed{
+    w_i = \frac{\exp(\beta \cos \theta_i)}{\sum_j \exp(\beta \cos \theta_j)}
+}
+\end{equation}
+
+This mapping is not arbitrary but has a natural interpretation: spins aligned with $\theta_i \approx 0$ (i.e., $\cos \theta_i \approx 1$) receive higher portfolio weight, while anti-aligned spins ($\theta_i \approx \pi$) are down-weighted. The softmax structure ensures $\sum_i w_i = 1$ and $w_i > 0$, satisfying portfolio constraints. The inverse temperature $\beta$ controls the sharpness of this projection---high $\beta$ concentrates weight on the most aligned spins, while low $\beta$ yields approximately uniform weights.
+
+\subsection{Local Energy}
+
+The local energy for spin $i$ is:
+\begin{equation}
+    \langle H_i \rangle = -\sum_{j \neq i} J_{ij} \cos(\theta_i - \theta_j) - h_i \cos(\theta_i)
+\end{equation}
+
+%=============================================================================
+\section{Gradient Derivation}
+%=============================================================================
+
+Gradients are computed under the assumption of \textbf{independent variational weights}---that is, we treat the weights $\{w_i\}$ as induced by the spin configuration through the softmax mapping, without requiring differentiation through a full correlated Gibbs measure. This mean-field treatment is consistent with our variational formulation and avoids partition-function differentiation complexities.
+
+The gradient $\partial F / \partial \theta_k$ requires careful treatment since both $\langle H_i \rangle$ and $w_i$ depend on $\theta$.
+
+\subsection{Weight Gradient}
+
+For the softmax weights $w_i = e^{\beta \cos \theta_i} / Z$:
+\begin{align}
+    \frac{\partial w_i}{\partial \theta_k} &= \beta \sin \theta_k \cdot w_k \cdot (w_i - \delta_{ik})
+\end{align}
+
+where $\delta_{ik}$ is the Kronecker delta.
+
+\subsection{Energy Gradient}
+
+For the local energy:
+\begin{align}
+    \frac{\partial \langle H_i \rangle}{\partial \theta_k} &= 
+    \begin{cases}
+        \sum_{j \neq i} J_{ij} \sin(\theta_i - \theta_j) + h_i \sin \theta_i & \text{if } k = i \\
+        -J_{ik} \sin(\theta_i - \theta_k) & \text{if } k \neq i
+    \end{cases}
+\end{align}
+
+\subsection{Full Gradient}
+
+The complete gradient is:
+\begin{equation}
+    \frac{\partial F}{\partial \theta_k} = w_k \left[\sum_{j \neq k} J_{kj} \sin(\theta_k - \theta_j) + h_k \sin \theta_k\right] + \beta \sin \theta_k \cdot w_k \cdot \left[\sum_i w_i(\langle H_i \rangle - \langle H \rangle) - \frac{1}{\beta}(1 - w_k)\right]
+\end{equation}
+
+%=============================================================================
+\section{Phase Transitions and Financial Interpretation}
+%=============================================================================
+
+The temperature $T$ controls a phase transition between two regimes:
+
+\subsection{High Temperature (Paramagnetic Phase)}
+
+When $T \to \infty$ (or $\beta \to 0$):
+\begin{itemize}
+    \item Entropy dominates: $F \approx \frac{1}{\beta} \sum_i w_i \log w_i$
+    \item Minimizing entropy yields $w_i \to 1/N$ (uniform weights)
+    \item \textbf{Portfolio}: Equal-weighted, maximum diversification
+    \item \textbf{Physics}: Paramagnetic (disordered) phase
+\end{itemize}
+
+\subsection{Low Temperature (Ferromagnetic Phase)}
+
+When $T \to 0$ (or $\beta \to \infty$):
+\begin{itemize}
+    \item Energy dominates: $F \approx \langle H \rangle$
+    \item Spins align ferromagnetically
+    \item \textbf{Portfolio}: Concentrated on assets with highest $h_i$ (returns)
+    \item \textbf{Physics}: Ferromagnetic (ordered) phase
+\end{itemize}
+
+\subsection{Crossover Temperature}
+
+Near $T \approx T_c$ (more precisely, an \textbf{effective crossover temperature} rather than a true thermodynamic critical point, given our finite-$N$, data-dependent system):
+\begin{itemize}
+    \item Competition between energy and entropy
+    \item Optimal risk-return tradeoff
+    \item Enhanced sensitivity to parameter changes, analogous to critical fluctuations
+\end{itemize}
+
+\subsection{Mean-Field Theory}
+
+For $N$ assets with average coupling $\bar{J}$, mean-field theory gives:
+\begin{equation}
+    m = \langle \cos \theta \rangle = \tanh(\beta \bar{J} m + \beta \bar{h})
+\end{equation}
+
+Self-consistency yields:
+\begin{itemize}
+    \item $T_c \approx \bar{J}$ (effective crossover temperature)
+    \item For $T > T_c$: $m \approx 0$ (disordered, diversified)
+    \item For $T < T_c$: $m > 0$ (ordered, concentrated)
+\end{itemize}
+
+\noindent Note that for finite $N$ and data-dependent couplings, this represents a smooth crossover rather than a sharp phase transition.
+
+\subsection{Order Parameter: Magnetization}
+
+The magnetization serves as the order parameter:
+\begin{equation}
+    m = \left| \sum_i w_i e^{i\theta_i} \right|
+\end{equation}
+
+\begin{itemize}
+    \item $m = 1$: Perfect alignment (ordered phase, concentrated portfolio)
+    \item $m = 0$: Random orientations (disordered phase, diversified portfolio)
+\end{itemize}
+
+%=============================================================================
+\section{Financial Interpretation Summary}
+%=============================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Physics Quantity} & \textbf{Symbol} & \textbf{Financial Interpretation} \\
+\midrule
+Spin angle & $\theta_i$ & Latent ``attitude'' toward portfolio inclusion \\
+Coupling strength & $J_{ij}$ & Correlation-based interaction between assets \\
+External field & $h_i$ & Expected return bias \\
+Temperature & $T$ & Risk appetite \\
+& & \quad Low $T$: Aggressive, chase returns \\
+& & \quad High $T$: Conservative, diversify \\
+Portfolio weight & $w_i$ & Asset allocation \\
+Magnetization & $m$ & Portfolio concentration \\
+Entropy & $S$ & Diversification measure \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between physics and finance quantities.}
+\end{table}
+
+%=============================================================================
+\section{Empirical Validation: Global Markets}
+%=============================================================================
+
+We validate the model on five major global equity indices:
+\begin{enumerate}
+    \item \textbf{S\&P 500 (USA)}: Tech-dominated, high growth
+    \item \textbf{FTSE 100 (UK)}: Defensive, energy/consumer focus
+    \item \textbf{DAX 40 (Germany)}: Industrial, cyclical
+    \item \textbf{Nikkei 225 (Japan)}: Export-oriented
+    \item \textbf{Hang Seng (Hong Kong)}: China exposure
+\end{enumerate}
+
+\textbf{Data}: Weekly returns from January 2023 to January 2025 (training), January 2025 to January 2026 (testing).
+
+%=============================================================================
+\section{Results: Individual Market Analysis}
+%=============================================================================
+
+\subsection{S\&P 500 (USA)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SP500/canonical_xy_analysis.png}
+    \caption{Canonical XY Model analysis for S\&P 500. Top row: coupling matrix, Poincar\'{e} disk embedding, efficient frontier. Bottom row: phase transition curves, weight distribution, out-of-sample performance.}
+    \label{fig:sp500}
+\end{figure}
+
+\subsection{FTSE 100 (UK)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{FTSE100/canonical_xy_analysis.png}
+    \caption{Canonical XY Model analysis for FTSE 100.}
+    \label{fig:ftse100}
+\end{figure}
+
+\subsection{DAX 40 (Germany)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{DAX40/canonical_xy_analysis.png}
+    \caption{Canonical XY Model analysis for DAX 40.}
+    \label{fig:dax40}
+\end{figure}
+
+\subsection{Nikkei 225 (Japan)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{NIKKEI225/canonical_xy_analysis.png}
+    \caption{Canonical XY Model analysis for Nikkei 225.}
+    \label{fig:nikkei225}
+\end{figure}
+
+\subsection{Hang Seng (Hong Kong)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{HANGSENG/canonical_xy_analysis.png}
+    \caption{Canonical XY Model analysis for Hang Seng.}
+    \label{fig:hangseng}
+\end{figure}
+
+%=============================================================================
+\section{Cross-Market Physics Summary}
+%=============================================================================
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{global_physics_summary.png}
+    \caption{Cross-market physics comparison showing magnetization and entropy as functions of temperature, risk-return paths, and summary statistics.}
+    \label{fig:physics_summary}
+\end{figure}
+
+%=============================================================================
+\section{Out-of-Sample Performance Comparison}
+%=============================================================================
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{oos_performance_comparison.png}
+    \caption{Out-of-sample performance comparison (2025) across all markets. XY Model portfolios at various temperatures are compared against Equal Weight, Max Sharpe, and Min Variance benchmarks.}
+    \label{fig:oos_comparison}
+\end{figure}
+
+\subsection{Performance Summary}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Market} & \textbf{Strategy} & \textbf{Return (\%)} & \textbf{Volatility (\%)} & \textbf{Sharpe} \\
+\midrule
+S\&P 500 & XY $T=0.1$ & 32.9 & 44.4 & 0.86 \\
+S\&P 500 & XY $T=1.0$ & 21.1 & 18.3 & 1.14 \\
+S\&P 500 & Max Sharpe & 24.5 & 19.7 & 1.21 \\
+S\&P 500 & Min Variance & 17.4 & 14.6 & 1.17 \\
+\midrule
+FTSE 100 & XY $T=0.1$ & 47.2 & 19.1 & 2.13 \\
+FTSE 100 & XY $T=1.0$ & 23.1 & 14.2 & 1.54 \\
+FTSE 100 & Max Sharpe & -1.3 & 17.0 & 0.00 \\
+FTSE 100 & Min Variance & 6.3 & 11.7 & 0.58 \\
+\midrule
+DAX 40 & XY $T=0.1$ & 125.0 & 41.1 & 2.19 \\
+DAX 40 & XY $T=1.0$ & 18.9 & 16.7 & 1.12 \\
+DAX 40 & Max Sharpe & 12.9 & 15.6 & 0.85 \\
+DAX 40 & Min Variance & 9.4 & 13.4 & 0.73 \\
+\midrule
+Nikkei 225 & XY $T=0.1$ & 25.3 & 38.7 & 0.78 \\
+Nikkei 225 & XY $T=1.0$ & 18.3 & 17.4 & 1.06 \\
+Nikkei 225 & Max Sharpe & 20.4 & 17.1 & 1.17 \\
+Nikkei 225 & Min Variance & 14.8 & 12.5 & 1.16 \\
+\midrule
+Hang Seng & XY $T=0.1$ & 43.6 & 17.0 & 2.22 \\
+Hang Seng & XY $T=1.0$ & 37.2 & 15.4 & 2.13 \\
+Hang Seng & Max Sharpe & 34.7 & 13.7 & 2.25 \\
+Hang Seng & Min Variance & 35.5 & 12.9 & 2.42 \\
+\bottomrule
+\end{tabular}
+\caption{Out-of-sample performance summary for 2025 test period.}
+\label{tab:oos_performance}
+\end{table}
+
+%=============================================================================
+\section{Discussion}
+%=============================================================================
+
+\subsection{Key Findings}
+
+\begin{enumerate}
+    \item \textbf{Temperature as Risk Dial}: The temperature parameter provides an intuitive control over portfolio concentration. Low $T$ portfolios outperform in trending markets (DAX, FTSE), while high $T$ portfolios provide stability.
+    
+    \item \textbf{Hyperbolic Structure}: The Poincar\'{e} disk embedding successfully captures the hierarchical sector structure of equity markets, with correlated assets clustering together.
+    
+    \item \textbf{Crossover Behavior}: The magnetization curves show clear crossover behavior between concentrated and diversified regimes, with the effective crossover temperature $T_c$ typically around 0.1--0.15 across markets.
+    
+    \item \textbf{Competitive Performance}: The XY model portfolios demonstrate competitive out-of-sample performance, often outperforming traditional Max Sharpe optimization (notably in FTSE 100 and DAX 40).
+\end{enumerate}
+
+\subsection{Free Energy vs.\ Pareto Optimization}
+
+Unlike Pareto-optimal portfolios (such as those on the Markowitz efficient frontier), which select point solutions assuming exact knowledge of expected returns and covariances, free-energy minimization selects robust allocations by implicitly averaging over near-optimal configurations. The entropy term penalizes overconfident concentration, yielding portfolios that degrade gracefully under parameter uncertainty. This connects our approach to uncertainty-aware decision theory and distributionally robust optimization.
+
+\subsection{Advantages Over Traditional Methods}
+
+\begin{itemize}
+    \item \textbf{Robustness}: The physics-based formulation is less sensitive to estimation errors than Markowitz optimization. A key advantage is the \emph{stability of allocations across temperatures and sampling windows}---small changes in input data do not produce erratic weight swings.
+    \item \textbf{Interpretability}: Temperature provides an intuitive ``risk dial'' for portfolio managers.
+    \item \textbf{Hierarchy-Aware}: Hyperbolic embedding naturally respects asset correlation structures.
+    \item \textbf{Regularization}: The Shannon entropy term provides principled regularization against extreme weights, grounded in maximum entropy inference rather than ad-hoc shrinkage.
+\end{itemize}
+
+%=============================================================================
+\section{Conclusion}
+%=============================================================================
+
+We have presented a novel portfolio optimization framework based on the canonical XY spin model with hyperbolic geometry. The key innovation is the interpretation of temperature as a risk-return tradeoff parameter, with phase transitions corresponding to the shift between diversified and concentrated portfolios.
+
+Empirical validation on five global equity markets demonstrates:
+\begin{itemize}
+    \item Robust out-of-sample performance competitive with traditional benchmarks
+    \item Intuitive phase transition behavior across all markets
+    \item The value of hyperbolic embedding for capturing correlation hierarchies
+\end{itemize}
+
+This work opens several avenues for future research, including:
+\begin{itemize}
+    \item Dynamic temperature adaptation based on market regimes
+    \item Extension to other spin models (Potts, Heisenberg)
+    \item Incorporation of transaction costs and constraints
+    \item Application to other asset classes (bonds, commodities, crypto)
+\end{itemize}
+
+%=============================================================================
+\section*{Appendix: Implementation Details}
+%=============================================================================
+
+\subsection*{Optimization}
+
+The free energy is minimized using L-BFGS-B with multiple random restarts (typically 8--10). The first restart initializes spins aligned with the external field direction.
+
+\subsection*{Hyperbolic Embedding}
+
+\begin{enumerate}
+    \item Compute correlation matrix from training returns
+    \item Convert to distance: $d_{ij} = \sqrt{(1 - \rho_{ij})/2}$
+    \item Apply Ward hierarchical clustering
+    \item Embed cluster tree into Poincar\'{e} disk with root at center, leaves at boundary
+\end{enumerate}
+
+\subsection*{Parameters}
+
+Default parameters used in this study:
+\begin{itemize}
+    \item $J_0 = 1.0$ (base coupling strength)
+    \item $\alpha = 0.5$ (hyperbolic distance decay)
+    \item $h_{\text{scale}} = 2.0$ (external field scaling)
+    \item Temperature range: $T \in \{0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0\}$
+\end{itemize}
+
+%=============================================================================
+\begin{thebibliography}{9}
+%=============================================================================
+
+\bibitem{jaynes1957}
+E.~T. Jaynes, ``Information theory and statistical mechanics,'' \emph{Physical Review}, vol.~106, no.~4, pp.~620--630, 1957.
+
+\bibitem{cover2006}
+T.~M. Cover and J.~A. Thomas, \emph{Elements of Information Theory}, 2nd ed. Wiley-Interscience, 2006.
+
+\bibitem{markowitz1952}
+H.~Markowitz, ``Portfolio selection,'' \emph{The Journal of Finance}, vol.~7, no.~1, pp.~77--91, 1952.
+
+\bibitem{nickel2017}
+M.~Nickel and D.~Kiela, ``Poincar\'{e} embeddings for learning hierarchical representations,'' in \emph{Advances in Neural Information Processing Systems}, 2017.
+
+\bibitem{mantegna1999}
+R.~N. Mantegna, ``Hierarchical structure in financial markets,'' \emph{The European Physical Journal B}, vol.~11, no.~1, pp.~193--197, 1999.
+
+\bibitem{lopezdeprado2016}
+M.~L\'{o}pez de Prado, ``Building diversified portfolios that outperform out of sample,'' \emph{The Journal of Portfolio Management}, vol.~42, no.~4, pp.~59--69, 2016.
+
+\end{thebibliography}
+
+\end{document}

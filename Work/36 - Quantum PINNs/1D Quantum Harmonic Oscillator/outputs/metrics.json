@@ -1,0 +1,83 @@
+{
+  "system": "1D Quantum Harmonic Oscillator",
+  "device": "cuda",
+  "avg_energy_abs_error": 0.05757373571395874,
+  "avg_fidelity": 0.8409137725830078,
+  "avg_state_fidelity": 0.8409137725830078,
+  "avg_manifold_fidelity": 0.8409137725830078,
+  "state_rows": [
+    {
+      "level": 1.0,
+      "learned_energy": 0.5858200192451477,
+      "exact_energy": 0.5,
+      "abs_energy_error": 0.0858200192451477,
+      "fidelity": 0.909538745880127
+    },
+    {
+      "level": 2.0,
+      "learned_energy": 1.5857374668121338,
+      "exact_energy": 1.5,
+      "abs_energy_error": 0.08573746681213379,
+      "fidelity": 0.7936898469924927
+    },
+    {
+      "level": 3.0,
+      "learned_energy": 2.4988362789154053,
+      "exact_energy": 2.5,
+      "abs_energy_error": 0.0011637210845947266,
+      "fidelity": 0.8195127248764038
+    }
+  ],
+  "manifold_rows": [
+    {
+      "levels": "1",
+      "multiplicity": 1,
+      "learned_energy_mean": 0.5858200192451477,
+      "exact_energy_mean": 0.5,
+      "abs_energy_error_mean": 0.0858200192451477,
+      "manifold_fidelity": 0.909538745880127
+    },
+    {
+      "levels": "2",
+      "multiplicity": 1,
+      "learned_energy_mean": 1.5857374668121338,
+      "exact_energy_mean": 1.5,
+      "abs_energy_error_mean": 0.08573746681213379,
+      "manifold_fidelity": 0.7936898469924927
+    },
+    {
+      "levels": "3",
+      "multiplicity": 1,
+      "learned_energy_mean": 2.4988362789154053,
+      "exact_energy_mean": 2.5,
+      "abs_energy_error_mean": 0.0011637210845947266,
+      "manifold_fidelity": 0.8195127248764038
+    }
+  ],
+  "degeneracy_groups": [
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "state_alignment": [
+    0,
+    1,
+    2
+  ],
+  "learned_energies_raw": [
+    0.5858200192451477,
+    1.5857374668121338,
+    2.4988362789154053
+  ],
+  "exact_energies_raw": [
+    0.5,
+    1.5,
+    2.5
+  ]
+}

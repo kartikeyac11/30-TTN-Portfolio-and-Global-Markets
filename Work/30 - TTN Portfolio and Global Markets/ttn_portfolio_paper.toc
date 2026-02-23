@@ -1,0 +1,45 @@
+\contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Relation to Belief Propagation}{3}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Mathematical Framework}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The Classical XY Model on Trees}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Coupling Matrix Design}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Partition Function}{4}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Character Expansion: The Key Identity}{4}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}From Continuous Angles to Discrete Tensors}{4}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Tensor Network Structure}{5}{subsection.2.6}%
+\contentsline {subsubsection}{\numberline {2.6.1}Tensor Shapes by Node Type}{5}{subsubsection.2.6.1}%
+\contentsline {subsubsection}{\numberline {2.6.2}Current Conservation}{5}{subsubsection.2.6.2}%
+\contentsline {section}{\numberline {3}Algorithm: Tree-HOTRG Contraction}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Overview}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}SVD Truncation Details}{7}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Complexity Analysis}{7}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Truncation Error Bound}{7}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Weight Extraction}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}From Marginals to Angle Expectations}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Expectation-Based Weight Extraction (Principled Approach)}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Softmax Allocation Rule (Alternative)}{8}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Role of Temperature}{8}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Temperature as Entropy Regularizer}{8}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Mathematical Interpretation}{8}{subsection.5.2}%
+\contentsline {section}{\numberline {6}Experimental Setup}{8}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Global Markets}{8}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Time Periods}{9}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Hyperparameters}{9}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Temperature Sweep}{9}{subsection.6.4}%
+\contentsline {section}{\numberline {7}Results}{10}{section.7}%
+\contentsline {subsection}{\numberline {7.1}S\&P 500 (USA)}{10}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}FTSE 100 (UK)}{11}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}DAX 40 (Germany)}{12}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Nikkei 225 (Japan)}{13}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Hang Seng (Hong Kong)}{14}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Cross-Market Summary}{14}{subsection.7.6}%
+\contentsline {section}{\numberline {8}What Makes This a Genuine Tensor Network}{15}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Comparison with Previous Approaches}{15}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Relation to Belief Propagation}{15}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Theoretical Guarantees (Precise Statement)}{15}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Tree Assumption Justification}{15}{subsection.8.4}%
+\contentsline {section}{\numberline {9}Discussion}{15}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Limitations}{15}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Anticipated Reviewer Objections}{16}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Conclusion}{16}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Future Work}{16}{subsection.10.1}%

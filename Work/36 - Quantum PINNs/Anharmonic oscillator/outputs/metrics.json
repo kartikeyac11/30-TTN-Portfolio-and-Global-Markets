@@ -1,0 +1,83 @@
+{
+  "system": "Anharmonic Oscillator",
+  "device": "cuda",
+  "avg_energy_abs_error": 0.022771477699279785,
+  "avg_fidelity": 0.9811600844065348,
+  "avg_state_fidelity": 0.9811601241429647,
+  "avg_manifold_fidelity": 0.9811600844065348,
+  "state_rows": [
+    {
+      "level": 1.0,
+      "learned_energy": 0.5943835377693176,
+      "exact_energy": 0.5591408610343933,
+      "abs_energy_error": 0.035242676734924316,
+      "fidelity": 0.9919092655181885
+    },
+    {
+      "level": 2.0,
+      "learned_energy": 1.7891660928726196,
+      "exact_energy": 1.7694700956344604,
+      "abs_energy_error": 0.01969599723815918,
+      "fidelity": 0.9779780507087708
+    },
+    {
+      "level": 3.0,
+      "learned_energy": 3.151901960372925,
+      "exact_energy": 3.138526201248169,
+      "abs_energy_error": 0.01337575912475586,
+      "fidelity": 0.9735930562019348
+    }
+  ],
+  "manifold_rows": [
+    {
+      "levels": "1",
+      "multiplicity": 1,
+      "learned_energy_mean": 0.5943835377693176,
+      "exact_energy_mean": 0.5591408610343933,
+      "abs_energy_error_mean": 0.035242676734924316,
+      "manifold_fidelity": 0.9919092655181885
+    },
+    {
+      "levels": "2",
+      "multiplicity": 1,
+      "learned_energy_mean": 1.7891660928726196,
+      "exact_energy_mean": 1.7694700956344604,
+      "abs_energy_error_mean": 0.01969599723815918,
+      "manifold_fidelity": 0.9779780507087708
+    },
+    {
+      "levels": "3",
+      "multiplicity": 1,
+      "learned_energy_mean": 3.151901960372925,
+      "exact_energy_mean": 3.138526201248169,
+      "abs_energy_error_mean": 0.01337575912475586,
+      "manifold_fidelity": 0.9735929369926453
+    }
+  ],
+  "degeneracy_groups": [
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "state_alignment": [
+    0,
+    1,
+    2
+  ],
+  "learned_energies_raw": [
+    0.5943835377693176,
+    1.7891660928726196,
+    3.151901960372925
+  ],
+  "exact_energies_raw": [
+    0.5591408610343933,
+    1.7694700956344604,
+    3.138526201248169
+  ]
+}

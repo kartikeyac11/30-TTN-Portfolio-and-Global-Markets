@@ -1,0 +1,23 @@
+\contentsline {section}{\numberline {1}Introduction}{3}{section.1}%
+\contentsline {section}{\numberline {2}Mathematical Framework}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}From Correlations to Ultrametric Distance}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Ward Hierarchical Clustering}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Poincar\'e Disk Embedding}{3}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Free Energy Functional}{3}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Global Markets Dataset}{4}{section.3}%
+\contentsline {section}{\numberline {4}Results: S\&P 500 (USA)}{4}{section.4}%
+\contentsline {section}{\numberline {5}Results: FTSE 100 (UK)}{7}{section.5}%
+\contentsline {section}{\numberline {6}Results: DAX 40 (Germany)}{10}{section.6}%
+\contentsline {section}{\numberline {7}Results: Nikkei 225 (Japan)}{13}{section.7}%
+\contentsline {section}{\numberline {8}Results: Hang Seng (Hong Kong)}{16}{section.8}%
+\contentsline {section}{\numberline {9}Cross-Market Comparison}{19}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Summary Statistics}{19}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Key Observations}{19}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Discussion}{20}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Framework Robustness}{20}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Temperature Interpretation Across Markets}{20}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Limitations}{20}{subsection.10.3}%
+\contentsline {section}{\numberline {11}Conclusion}{20}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Future Work}{21}{subsection.11.1}%
+\contentsline {section}{\numberline {A}Hyperparameters}{21}{appendix.A}%
+\contentsline {section}{\numberline {B}Software}{21}{appendix.B}%

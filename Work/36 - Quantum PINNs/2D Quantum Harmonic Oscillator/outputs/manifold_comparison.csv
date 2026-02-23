@@ -1,0 +1,3 @@
+levels,multiplicity,learned_energy_mean,exact_energy_mean,abs_energy_error_mean,manifold_fidelity
+"1",1,1.0003558397,1.0000000000,0.0003558397,0.9997782111
+"2,3",2,2.0008482933,2.0000000000,0.0008482933,0.9995458126

@@ -1,0 +1,238 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{parskip}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+\title{\textbf{Visual Guide to the Kitaev Chain}\\[0.4em]
+\large Topological Superconductivity and Majorana Edge Modes}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\bigskip
+
+% ------------------------------------------------------------------
+\section{Background: The Kitaev Chain Model}
+% ------------------------------------------------------------------
+
+The \textbf{Kitaev chain} is a minimal 1D model of a spinless $p$-wave superconductor,
+introduced by A.\,Yu.\,Kitaev in 2001. It is the canonical toy model for studying
+\emph{topological superconductivity} and \emph{Majorana zero modes}.
+
+The Hamiltonian on a chain of $N$ sites reads
+\begin{equation}
+    H = -\mu \sum_{j} c_j^\dagger c_j
+        - t \sum_{j}\!\left(c_j^\dagger c_{j+1} + \mathrm{h.c.}\right)
+        + \Delta \sum_{j}\!\left(c_j c_{j+1} + \mathrm{h.c.}\right),
+\end{equation}
+where $c_j$ ($c_j^\dagger$) annihilates (creates) a spinless fermion at site $j$,
+$\mu$ is the chemical potential, $t > 0$ is the hopping amplitude, and $\Delta > 0$
+is the $p$-wave pairing strength. All figures below were generated with $t = \Delta = 1$.
+
+\subsection*{Bogoliubov--de~Gennes (BdG) formulation}
+
+The mean-field superconducting Hamiltonian is conveniently written in the Nambu
+basis $\Psi_k = (c_k,\, c_{-k}^\dagger)^{\!\top}$:
+\begin{equation}
+    H_{\mathrm{BdG}}(k) =
+    \begin{pmatrix}
+        -2t\cos k - \mu & 2i\Delta\sin k \\
+        -2i\Delta\sin k &  2t\cos k + \mu
+    \end{pmatrix}.
+\end{equation}
+The two BdG bands are $E_\pm(k) = \pm\,2\sqrt{(t\cos k + \mu/2)^2 + (\Delta\sin k)^2}$.
+A gap closes when $|\mu| = 2t$, marking the phase boundary between the
+\textbf{trivial} ($|\mu|>2t$) and \textbf{topological} ($|\mu|<2t$) phases.
+
+% ------------------------------------------------------------------
+\section{Figure 1 --- Bulk Dispersion}
+\label{sec:disp}
+% ------------------------------------------------------------------
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{01_bulk_dispersion.png}
+    \caption{Bulk BdG bands $\pm E(k)$ for two parameter choices.
+    \textit{Left:} trivial phase ($\mu = -2.6$, $|\mu|>2t$) --- the spectrum
+    is fully gapped and the minimum gap does not close.
+    \textit{Right:} topological phase ($\mu = 0$, $|\mu|<2t$) --- the gap
+    remains open but the band structure is qualitatively distinct; the
+    winding number $\mathcal{W}=1$ here.}
+    \label{fig:disp}
+\end{figure}
+
+Figure~\ref{fig:disp} shows the bulk dispersion in the two phases side by side.
+The gap minimum of $E(k)$ occurs at $k=0$ or $k=\pi$ depending on the sign and
+magnitude of $\mu$. In both phases the spectrum is gapped, but only the
+topological phase ($|\mu|<2t$, right panel) supports protected zero-energy edge
+modes when the chain has open boundaries---a consequence of the
+\textbf{bulk--boundary correspondence}.
+
+% ------------------------------------------------------------------
+\section{Figure 2 --- Open-Chain Spectrum vs.\ Chemical Potential}
+\label{sec:spectrum}
+% ------------------------------------------------------------------
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.88\linewidth]{02_open_chain_spectrum_vs_mu.png}
+    \caption{All BdG eigenenergies of a 40-site open chain as a function of
+    chemical potential $\mu$ (with $t=\Delta=1$). The shaded green region
+    marks the topological phase $|\mu|<2t$. Dashed red lines indicate the
+    phase boundaries at $\mu=\pm 2$. Near-zero eigenmodes---the Majorana
+    edge modes---are clearly visible inside the topological region.}
+    \label{fig:spec}
+\end{figure}
+
+Figure~\ref{fig:spec} is the central diagnostic plot.
+Each thin blue curve is one BdG eigenvalue plotted as $\mu$ is swept from $-3.5$
+to $+3.5$. Inside the topological window $|\mu|<2t=2$ (green shading) a pair
+of eigenvalues pinned exponentially close to $E=0$ stands out from the bulk
+continuum---these are the \textbf{Majorana edge modes}. At the phase boundaries
+$\mu=\pm2$ the bulk gap closes (all bands reach $E\approx0$) and then reopens
+as the system enters or exits the topological phase.
+
+The finite energy splitting of the two near-zero modes is a finite-size effect:
+for a chain of length $N$ the splitting decays as $\sim e^{-N/\xi}$, where
+$\xi$ is the coherence length.
+
+% ------------------------------------------------------------------
+\section{Figure 3 --- Edge Mode Localization}
+\label{sec:loc}
+% ------------------------------------------------------------------
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.88\linewidth]{03_edge_mode_localization.png}
+    \caption{Spatial weight $|u_j|^2+|v_j|^2$ of the lowest-energy BdG
+    eigenstate on a log scale for an 80-site chain.
+    \textit{Green:} topological phase ($\mu=0$) --- weight decays
+    exponentially from the left edge, confirming a genuine edge mode.
+    \textit{Red:} trivial phase ($\mu=2.6$) --- weight is spread throughout
+    the bulk with no edge enhancement.}
+    \label{fig:loc}
+\end{figure}
+
+Figure~\ref{fig:loc} probes the \emph{spatial} character of the smallest-energy
+mode by plotting its Nambu probability density
+$\rho_j = |u_j|^2 + |v_j|^2$, where $u_j$ and $v_j$ are the particle and
+hole amplitudes of the BdG eigenstate.
+
+\begin{itemize}
+    \item \textbf{Topological ($\mu=0$, green):} The density peaks at site 1,
+          drops exponentially into the bulk, and has a symmetric partner at the
+          right end (not shown, but inferred by particle--hole symmetry). The
+          energy of this mode is $|E_0|\approx 10^{-12}$---numerically zero,
+          consistent with a Majorana zero mode.
+    \item \textbf{Trivial ($\mu=2.6$, red):} No edge enhancement; the lowest
+          eigenstate is a bulk state with $|E_0|$ of order~1.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Animation 4 --- Majorana Pairing Transition}
+\label{sec:anim1}
+% ------------------------------------------------------------------
+
+The file \texttt{04\_majorana\_pairing\_transition.gif} animates the conceptual
+picture of Majorana fermions along the chain.
+
+Each physical site $j$ harbours two Majorana operators
+\begin{equation}
+    \gamma_j^A = c_j + c_j^\dagger, \qquad
+    \gamma_j^B = i(c_j^\dagger - c_j),
+\end{equation}
+so that $c_j = (\gamma_j^A + i\gamma_j^B)/2$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lll}
+\toprule
+\textbf{Phase} & \textbf{Pairing} & \textbf{Unpaired Majoranas} \\
+\midrule
+Trivial  & $\gamma_j^A$ paired with $\gamma_j^B$ (on-site)  & None \\
+Topological & $\gamma_j^B$ paired with $\gamma_{j+1}^A$ (inter-site) &
+              $\gamma_1^A$ at left end, $\gamma_N^B$ at right end \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The animation starts in the trivial limit with vertical grey bonds joining
+$\gamma_j^A$ and $\gamma_j^B$ on each site. As the animation progresses the
+bonds fade and are replaced by teal inter-site bonds ($\gamma_j^B$--$\gamma_{j+1}^A$).
+At the same time, orange circles appear around the two unconnected end Majoranas,
+highlighting the \textbf{topological zero modes} that carry no energy because
+they are not part of any pairing.
+
+% ------------------------------------------------------------------
+\section{Animation 5 --- Gap Closing and Zero-Mode Splitting}
+\label{sec:anim2}
+% ------------------------------------------------------------------
+
+The file \texttt{05\_gap\_closing\_and\_zero\_mode\_splitting.gif} animates a
+sweep of $\mu$ from $-3.2$ to $+3.2$ for a 50-site open chain.
+
+Two panels are shown simultaneously:
+
+\begin{enumerate}
+    \item \textbf{Upper panel --- full BdG spectrum.}
+          All eigenvalues are plotted as grey curves; an orange cursor tracks
+          the current value of $\mu$. The bulk gap collapses as the cursor
+          crosses $\mu = \pm 2$ (red dashed lines), then reopens with opposite
+          topology. Inside the topological window two eigenvalue branches
+          nearly touch zero.
+
+    \item \textbf{Lower panel --- minimum gap $\min|E|$ vs.\ $\mu$.}
+          This scalar quantity provides a clear signature of the phase
+          transition: it dips to near zero precisely at $\mu = \pm 2$.
+          Inside the topological region $\min|E|$ is exponentially small
+          (finite-size splitting of the Majorana pair) rather than exactly
+          zero. The live label reports the current phase (``Topological'' or
+          ``Trivial'') and the numerical value of $\min|E|$.
+\end{enumerate}
+
+Together the two panels demonstrate the \textbf{bulk--boundary correspondence}
+in action: the bulk gap closing at the phase boundary (upper panel) coincides
+exactly with the emergence of the near-zero modes (lower panel).
+
+% ------------------------------------------------------------------
+\section{Summary}
+% ------------------------------------------------------------------
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{p{6.2cm}lp{2.4cm}p{4cm}}
+\toprule
+\textbf{File} & \textbf{Type} & \textbf{Key quantity} & \textbf{Main message} \\
+\midrule
+\texttt{01\_bulk\_dispersion.png}          & Plot  & $E_\pm(k)$         & Gap persists; topology changes \\
+\texttt{02\_open\_chain\_spectrum\_vs\_mu.png} & Plot & BdG eigenvalues & Zero modes in $|\mu|<2t$ \\
+\texttt{03\_edge\_mode\_localization.png}  & Plot  & $|u_j|^2+|v_j|^2$ & Exponential edge localization \\
+\texttt{04\_majorana\_pairing\_transition.gif} & Anim. & Pairing bonds  & Unpaired edge Majoranas \\
+\texttt{05\_gap\_closing\_and\_zero\_mode\_splitting.gif} & Anim. & $\min|E|$ & Bulk gap $\leftrightarrow$ edge modes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The five visualisations together provide a self-contained picture of the Kitaev
+chain's topological phase transition: the bulk dispersion and spectral flow
+establish the gap-closing criterion $|\mu|=2t$; the localization plot confirms
+the edge character of the zero modes; and the two animations give intuitive
+dynamical perspectives on both the Majorana pairing picture and the
+finite-size energy splitting.
+
+\end{document}

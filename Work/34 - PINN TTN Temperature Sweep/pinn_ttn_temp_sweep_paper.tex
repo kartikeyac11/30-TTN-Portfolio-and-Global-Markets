@@ -1,0 +1,863 @@
+\documentclass[12pt, a4paper]{article}
+
+% ═══════════════════════════════════════════════════════════════
+% PACKAGES
+% ═══════════════════════════════════════════════════════════════
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{physics}
+\usepackage{bbm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{
+  shapes.geometric, arrows.meta, positioning, calc,
+  decorations.pathreplacing, fit, backgrounds,
+  patterns, plotmarks
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween, statistics}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{multicol}
+\usepackage{bm}
+\usepackage{appendix}
+
+% ═══════════════════════════════════════════════════════════════
+% STYLE
+% ═══════════════════════════════════════════════════════════════
+\hypersetup{
+    colorlinks=true, linkcolor=blue!70!black,
+    citecolor=green!50!black, urlcolor=blue!60!black
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape PINN-Enhanced TTN Portfolio — Temperature Sweep}
+\fancyhead[R]{\small\thepage}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{blue!70!black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue!50!black}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{blue!40!black}}{\thesubsubsection}{1em}{}
+
+% Code listing
+\definecolor{codebg}{HTML}{F7F7F7}
+\definecolor{codecomment}{HTML}{6A737D}
+\definecolor{codekeyword}{HTML}{D73A49}
+\definecolor{codestring}{HTML}{032F62}
+\lstdefinestyle{pythonstyle}{
+    language=Python, backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{codekeyword}\bfseries,
+    stringstyle=\color{codestring},
+    commentstyle=\color{codecomment}\itshape,
+    numberstyle=\tiny\color{gray}, numbers=left, numbersep=6pt,
+    frame=single, rulecolor=\color{gray!30},
+    breaklines=true, tabsize=4, showstringspaces=false,
+    captionpos=b, xleftmargin=1.5em, framexleftmargin=1em,
+    columns=fullflexible,
+    morekeywords={self, True, False, None, as, with},
+    literate={*}{{\char42}}1
+}
+\lstset{style=pythonstyle}
+
+% Environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newtcolorbox{keyresult}[1][]{
+    colback=blue!5!white, colframe=blue!60!black,
+    fonttitle=\bfseries, title={Key Result}, #1}
+\newtcolorbox{physicsbox}[1][]{
+    colback=green!3!white, colframe=green!50!black,
+    fonttitle=\bfseries, title={Physics Insight}, #1}
+\newtcolorbox{pinnbox}[1][]{
+    colback=orange!5!white, colframe=orange!60!black,
+    fonttitle=\bfseries, title={PINN Integration}, #1}
+
+% Commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\loss}{\mathcal{L}}
+\newcommand{\ham}{\mathcal{H}}
+\newcommand{\cclean}{\tilde{\rho}}
+\newcommand{\w}{\mathbf{w}}
+\newcommand{\x}{\mathbf{x}}
+
+% ═══════════════════════════════════════════════════════════════
+\begin{document}
+
+% ═══════════════════════════════════════════════════════════════
+% TITLE PAGE
+% ═══════════════════════════════════════════════════════════════
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+
+{\Huge\bfseries\color{blue!70!black}
+PINN-Enhanced Tensor Network\\[0.4cm]
+Portfolio Optimisation\\[0.3cm]
+with Fixed-Step Temperature Sweep}\\[1.5cm]
+
+{\Large\itshape
+Covariance Cleaning, Spectral Analysis, and\\[0.2cm]
+Systematic Temperature Exploration\\[0.2cm]
+Across Eight Global Equity Markets}\\[2cm]
+
+{\large
+\textbf{Abstract}\\[0.5cm]
+\begin{minipage}{0.85\textwidth}
+\normalsize
+We present an updated framework for Physics-Informed Neural Network (PINN) enhanced tensor-network portfolio optimisation with full constituent universes for each index.  First, we provide explicit visualisation of the covariance matrix before and after Mar\v{c}enko--Pastur eigenvalue clipping, enabling direct inspection of the denoising effect.  Second, we replace adaptive temperature training with a deterministic sweep in increments of 0.5 across $[0.5, 10.0]$, providing transparent control over the risk--diversification trade-off without neural-network overhead.  Third, we include explicit out-of-sample path comparison between actual index values and optimized portfolios, and an additional portfolio built from the combined global benchmark indices.  The framework is applied to S\&P~500, FTSE~100, DAX~40, Nikkei~225, Hang Seng, Nifty~50, CAC~40, and ASX~50 with training on 2022--2025 data and out-of-sample testing on 2025--2026.
+\end{minipage}}
+
+\vfill
+{\large February 2026}
+\end{titlepage}
+
+% ═══════════════════════════════════════════════════════════════
+\tableofcontents
+\newpage
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Background}
+
+Portfolio optimisation via statistical-mechanics tensor networks maps financial assets onto angular degrees of freedom of the classical XY model on a hierarchical tree embedded in the Poincar\'{e} disk.  The partition function is computed exactly (up to Fourier truncation) via bottom-up contraction, and portfolio weights are extracted from marginal angular distributions.
+
+The \emph{temperature} parameter $T$ controls the concentration--diversification spectrum:
+\begin{itemize}
+    \item $T \to 0$: concentrated, ``greedy'' portfolio (low entropy);
+    \item $T \to \infty$: equal-weight, maximally diversified portfolio (high entropy).
+\end{itemize}
+
+Physics-Informed Neural Networks (PINNs) replace hard-coded model components with learnable, physics-constrained surrogates.
+
+\subsection{Modifications in This Work}
+
+Relative to the base PINN-enhanced system, we make three modifications:
+
+\begin{enumerate}
+    \item \textbf{Covariance visualisation:}  We explicitly plot the original covariance matrix and the correlation matrix after Mar\v{c}enko--Pastur clipping, providing a side-by-side heatmap comparison for every market.
+    \item \textbf{Fixed-step temperature sweep:}  Instead of training an adaptive temperature network $\beta(\mathbf{r})$, we sweep with a constant 0.5 increment:
+    \begin{equation}
+        T_k = 0.5 + 0.5k, \qquad k = 0, 1, \ldots, 19.
+        \label{eq:temp_sweep}
+    \end{equation}
+    This provides deterministic, reproducible coverage of the risk--diversification spectrum without the overhead and potential overfitting of a learned temperature.
+    \item \textbf{Dark-background visualisation:}  All plots use a dark colour scheme for improved contrast and visual elegance.
+\end{enumerate}
+
+\subsection{Retained PINN Components}
+
+The following four PINN integration points are retained without modification:
+\begin{itemize}
+    \item \textbf{Phase 1a:} Neural external fields $h_i = f_\theta(\x_i)$ with physics constraints (smoothness, budget conservation, L2 regularisation);
+    \item \textbf{Phase 2:} Neural coupling decay $J_{ij} = g_\theta(d_{\HH})$ with monotonicity and positivity constraints;
+    \item \textbf{Phase 3a:} Neural spectral cleaner $\tilde{\lambda}_i = f_\phi(\lambda_i, q)$ trained on synthetic random matrices;
+    \item \textbf{Phase 3b:} Neural free-energy surrogate $F_\chi(\mathbf{s}, T)$ with thermodynamic constraint $\partial F/\partial T \leq 0$.
+\end{itemize}
+
+
+% ██████████████████████████████████████████████████████████████
+\section{The Base XY Tensor Network Model}
+\label{sec:base_model}
+
+\subsection{Hamiltonian}
+
+Each asset $i$ is assigned a planar spin $\mathbf{s}_i = (\cos\theta_i, \sin\theta_i)$.  The Hamiltonian on tree $\mathcal{T}$ is
+\begin{equation}
+    \ham[\{\theta_i\}] = -\sum_{(i,j)\in E} J_{ij}\cos(\theta_i - \theta_j) - \sum_{i\in V} h_i\cos(\theta_i - \phi).
+    \label{eq:hamiltonian}
+\end{equation}
+
+The partition function is $Z(\beta) = \int \prod_i \frac{d\theta_i}{2\pi} \exp(-\beta\ham)$, and the free energy is $F = -T\ln Z$.
+
+\subsection{Fourier--Bessel Expansion}
+
+The identity $e^{\beta J \cos\theta} = \sum_{n} I_n(\beta J) e^{in\theta}$ enables tensor-network contraction with bond dimension $D = 2N_{\max} + 1 = 17$ (truncation at $N_{\max}=8$).
+
+\subsection{Tree Construction}
+
+\begin{enumerate}
+    \item Compute distance $d_{ij} = \sqrt{(1 - \rho_{ij})/2}$ from cleaned correlation $\rho$.
+    \item Agglomerative (Ward) clustering $\to$ binary dendrogram.
+    \item Embed into Poincar\'{e} disk $\D = \{z \in \mathbb{C} : |z| < 1\}$.
+    \item Set couplings $J_{ij} = \exp(-\alpha\, d_{\HH}(z_i, z_j))$ with $\alpha = 0.5$.
+\end{enumerate}
+
+\subsection{Weight Extraction}
+
+Marginals $P_i(n) \propto C_i[n] \cdot E_i[n]$ yield mean angles $\bar{\theta}_i$, and weights are
+\begin{equation}
+    w_i = \frac{\exp\!\bigl(\beta[\cos(\bar{\theta}_i - \phi) + \bar{r}_i]\bigr)}{\sum_j \exp\!\bigl(\beta[\cos(\bar{\theta}_j - \phi) + \bar{r}_j]\bigr)}.
+    \label{eq:weights}
+\end{equation}
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Covariance Cleaning via Random Matrix Theory}
+\label{sec:rmt}
+
+\subsection{The Mar\v{c}enko--Pastur Law}
+
+For $q = N/T$, the bulk eigenvalue density of the sample correlation matrix converges to
+\begin{equation}
+    \rho_{\text{MP}}(\lambda) = \frac{1}{2\pi q}\,\frac{\sqrt{(\lambda_+ - \lambda)(\lambda - \lambda_-)}}{\lambda}\,\mathbf{1}_{[\lambda_-,\lambda_+]}(\lambda),
+\end{equation}
+with $\lambda_\pm = (1 \pm \sqrt{q})^2$.
+
+\subsection{Eigenvalue Clipping Procedure}
+
+Eigenvalues in the bulk $[\lambda_-, \lambda_+]$ are replaced by their mean:
+\begin{equation}
+    \tilde{\lambda}_i = \begin{cases}
+        \lambda_i, & \lambda_i \notin [\lambda_-, \lambda_+], \\
+        \bar{\lambda}_{\text{bulk}}, & \lambda_i \in [\lambda_-, \lambda_+].
+    \end{cases}
+\end{equation}
+The cleaned matrix is $\cclean = V\,\text{diag}(\tilde{\bm{\lambda}})\,V^\top$, re-normalised to unit diagonal.
+
+\subsection{Visualisation}
+
+For each market, we produce two heatmaps side-by-side using the same diverging colour scale ($[-1, +1]$):
+\begin{enumerate}
+    \item \textbf{Original correlation matrix} $\rho$ (before cleaning), showing the raw estimated correlation structure;
+    \item \textbf{Correlation after MP clipping} $\cclean$, showing the denoised correlation structure.
+\end{enumerate}
+
+The use of an identical colour scale ensures that any visual difference between the two panels is due to the cleaning procedure, not to a change of colour mapping.
+
+\begin{physicsbox}
+The side-by-side comparison reveals how much of the apparent correlation structure is noise: in typical financial matrices with $q \approx 0.06$, approximately 80--90\% of eigenvalues fall within the MP bulk and are clipped, yet the reconstructed matrix retains the essential sector structure.
+\end{physicsbox}
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Fixed-Step Temperature Sweep}
+\label{sec:temp_sweep}
+
+\subsection{Rationale}
+
+The adaptive temperature model $\beta(\mathbf{r}) = \text{softplus}(\text{NN}_\psi(\mathbf{r}))$ adds model complexity and requires a supervised training procedure that depends on forward-looking Sharpe ratios.  In this work, we replace it with a deterministic sweep:
+
+\begin{equation}
+    \mathcal{T} = \{T_k\}_{k=0}^{19}, \qquad T_k = 0.5 + 0.5k,
+\end{equation}
+which yields 20 deterministic temperature points from $0.5$ to $10.0$.
+
+\subsection{Advantages}
+
+\begin{itemize}
+    \item \textbf{Transparency:}  The user sees exactly which temperatures are evaluated.
+    \item \textbf{Reproducibility:}  No stochastic training; identical results on re-run.
+    \item \textbf{Coverage:}  Twenty fixed-step points provide denser coverage from concentrated ($T=0.5$) to diversified ($T=10.0$) portfolios.
+    \item \textbf{Computational savings:}  No temperature-network training loop (150 epochs eliminated per market).
+\end{itemize}
+
+\subsection{Selection of Best Temperature}
+
+After evaluating all temperatures, the \emph{best} is selected as
+\begin{equation}
+    T^* = \arg\max_{T \in \mathcal{T}} \; \text{Sharpe}_{\text{out-of-sample}}(T).
+\end{equation}
+
+
+% ██████████████████████████████████████████████████████████████
+\section{PINN Integration Points (Retained)}
+\label{sec:pinn}
+
+\subsection{Phase 1a: Neural External Fields}
+
+Architecture: $f_\theta : \R^7 \to [0,1]$ via two hidden layers (dim~32) with Tanh activations and Sigmoid output.
+
+Loss:
+\begin{equation}
+    \loss_{\text{field}} = \text{MSE}(f_\theta(\x), h^*) + 0.1\|\Delta_t \mathbf{h}\|^2 + 0.01\|\mathbf{h}\|^2 + 0.005(\bar{h} - 0.5)^2.
+\end{equation}
+
+\subsection{Phase 2: Neural Coupling Decay}
+
+Architecture: $g_\theta : \R \to \R_{>0}$ via Softplus output, constrained for monotonicity:
+\begin{equation}
+    \loss_{\text{coupling}} = \text{MSE}(g_\theta(d), e^{-\alpha d}) + 0.1\,\E[\text{ReLU}(g'_\theta)] + 0.01\|\Delta g\|^2.
+\end{equation}
+
+\subsection{Phase 3a: Neural Spectral Cleaner}
+
+Architecture: $f_\phi : \R^2 \to \R_{>0}$ (input: eigenvalue and $q$).  Trained on synthetic block-structured random matrices.
+
+\subsection{Phase 3b: Neural Free Energy Surrogate}
+
+Architecture: $F_\chi(\mathbf{s}, T)$ with $\mathbf{s} \in \R^8$ (covariance summary statistics) and $T$ (temperature).
+
+Thermodynamic constraint: $\partial F/\partial T = -S \leq 0$, enforced via $\loss_{\text{thermo}} = \E[\text{ReLU}(\partial F_\chi / \partial T)]$.
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\subsection{Markets and Data}
+
+\begin{table}[H]
+\centering
+\caption{Global markets analysed.}
+\label{tab:markets}
+\begin{tabular}{llp{3cm}c}
+\toprule
+\textbf{Market} & \textbf{Index} & \textbf{Assets} & \textbf{Country} \\
+\midrule
+SP500 & S\&P 500 & All constituents & USA \\
+FTSE100 & FTSE 100 & All constituents & United Kingdom \\
+DAX40 & DAX 40 & All constituents & Germany \\
+NIKKEI225 & Nikkei 225 & All constituents & Japan \\
+HANGSENG & Hang Seng & All constituents & Hong Kong \\
+NIFTY50 & Nifty 50 & All constituents & India \\
+CAC40 & CAC 40 & All constituents & France \\
+ASX50 & ASX 50 & All constituents & Australia \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Training period:} January 2022 -- January 2025.
+    \item \textbf{Test period:} January 2025 -- January 2026 ($\approx$250 trading days).
+    \item \textbf{Bond dimension:} adaptive by universe size ($N_{\max}\in\{4,6,8\}$).
+    \item \textbf{Temperatures:} fixed-step sweep from 0.5 to 10.0 with increment 0.5 (20 points).
+\end{itemize}
+
+\subsection{Plots Generated per Market}
+
+For each of the eight markets, the following plots are produced:
+
+\begin{enumerate}
+    \item \textbf{Covariance heatmaps:}  Original covariance matrix (left) and cleaned correlation after MP clipping (right).
+    \item \textbf{Eigenvalue spectrum:}  Bar chart of eigenvalues before and after MP denoising, with $\lambda_\pm$ bounds.
+    \item \textbf{Markowitz frontier with temperature sweep:} Long-only efficient frontier overlaid with TN portfolios at all temperature points, plus benchmark points for minimum covariance, max Sharpe, and equal weight.
+    \item \textbf{Actual vs optimized comparison:} Out-of-sample trajectory comparison between actual benchmark values and optimized portfolio paths.
+    \item \textbf{Comprehensive 9-panel figure:}
+    \begin{enumerate}[label=(\alph*)]
+        \item Cleaned correlation heatmap
+        \item Poincar\'{e} disk embedding
+        \item In-sample risk--return frontier (coloured by temperature)
+        \item Weight evolution of top-5 assets across temperatures
+        \item Sharpe ratio comparison: in-sample vs out-of-sample
+        \item Free energy vs temperature
+        \item PINN external fields vs original normalised returns
+        \item Top-10 holdings at best temperature
+        \item Herfindahl concentration index vs temperature
+    \end{enumerate}
+    \item \textbf{Global combined-index analysis:} Optimization where the eight global benchmark indices are treated as the investable assets.
+    \item \textbf{Cross-market summary:} Best Sharpe per market, Sharpe heatmap, volatility and return curves.
+\end{enumerate}
+
+\subsection{How to Read the Plots}
+
+\begin{itemize}
+    \item \textbf{Covariance/Correlation heatmaps:} compare block structure before and after denoising; clearer blocks after cleaning indicate reduced estimation noise.
+    \item \textbf{Markowitz frontier overlays:} the smooth frontier is the classical long-only efficient set; coloured TN points show where each temperature lands in risk--return space.
+    \item \textbf{Benchmark markers:} minimum-covariance, max-Sharpe, and equal-weight points provide interpretable anchors for TN portfolios.
+    \item \textbf{Actual vs optimized curves:} all paths are normalized to base 100 at test start; slope and terminal value quantify out-of-sample performance differences.
+    \item \textbf{Comprehensive 9-panel figure:} combines geometry (Poincar\'{e}), thermodynamics (free energy), allocations (weights/HHI), and in/out-of-sample risk metrics in one market-level dashboard.
+    \item \textbf{Cross-market summary:} the heatmap isolates temperature sensitivity by market, while line charts reveal return/volatility trade-offs across the full sweep.
+\end{itemize}
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Results}
+\label{sec:results}
+
+\subsection{Covariance Cleaning}
+
+The original correlation matrices show pronounced sector-block structure overlaid with estimation noise.  After MP clipping, the block structure is preserved while the noise eigenvalues are compressed to a single value, yielding cleaner and more stable portfolios.
+
+For each market, $N$ equals the available constituent universe after data-quality filtering, so $q=N/T$ varies by index.  We therefore interpret MP clipping comparatively (before vs after cleaning) rather than through a single fixed $N=30$ reference.
+
+Figures~\ref{fig:cov_sp500}--\ref{fig:cov_asx50} show the original vs.\ cleaned correlation heatmaps for all eight markets, using an identical colour scale.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{SP500_covariance_heatmaps.png}
+\caption{S\&P 500 --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_sp500}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{FTSE100_covariance_heatmaps.png}
+\caption{FTSE 100 --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_ftse}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DAX40_covariance_heatmaps.png}
+\caption{DAX 40 --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_dax}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIKKEI225_covariance_heatmaps.png}
+\caption{Nikkei 225 --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_nikkei}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{HANGSENG_covariance_heatmaps.png}
+\caption{Hang Seng --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_hangseng}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIFTY50_covariance_heatmaps.png}
+\caption{Nifty 50 --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_nifty}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{CAC40_covariance_heatmaps.png}
+\caption{CAC 40 --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_cac}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ASX50_covariance_heatmaps.png}
+\caption{ASX 50 --- Original correlation (left) vs.\ Mar\v{c}enko--Pastur cleaned (right).}
+\label{fig:cov_asx50}
+\end{figure}
+
+
+\subsection{Markowitz Frontier with Temperature Sweep and Benchmark Portfolios}
+
+For each market, we construct the long-only Markowitz efficient frontier from the annualized training mean vector and covariance matrix, then overlay:
+\begin{itemize}
+    \item the 8 TN portfolios obtained from the fixed temperature sweep,
+    \item the minimum covariance portfolio,
+    \item the maximum Sharpe portfolio (risk-free rate set to zero),
+    \item the equal-weight portfolio.
+\end{itemize}
+
+This view makes the temperature path directly comparable to classical portfolio theory and highlights whether PINN-TTN allocations at each temperature lie near the Markowitz envelope.
+
+Figures~\ref{fig:mark_sp500}--\ref{fig:mark_asx50} show these overlays for all global markets.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{SP500_markowitz_frontier_temp_sweep.png}
+\caption{S\&P 500 --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_sp500}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{FTSE100_markowitz_frontier_temp_sweep.png}
+\caption{FTSE 100 --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_ftse}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DAX40_markowitz_frontier_temp_sweep.png}
+\caption{DAX 40 --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_dax}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIKKEI225_markowitz_frontier_temp_sweep.png}
+\caption{Nikkei 225 --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_nikkei}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{HANGSENG_markowitz_frontier_temp_sweep.png}
+\caption{Hang Seng --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_hangseng}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIFTY50_markowitz_frontier_temp_sweep.png}
+\caption{Nifty 50 --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_nifty}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{CAC40_markowitz_frontier_temp_sweep.png}
+\caption{CAC 40 --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_cac}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ASX50_markowitz_frontier_temp_sweep.png}
+\caption{ASX 50 --- Markowitz frontier with TN temperature sweep and benchmark portfolios.}
+\label{fig:mark_asx50}
+\end{figure}
+
+
+\subsection{Actual Index vs Optimized Portfolio (Out-of-Sample)}
+
+For each market, we compare the out-of-sample path of the actual benchmark index against optimized portfolios (best-temperature TN, minimum covariance, max Sharpe, and equal weight).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{SP500_actual_vs_optimized.png}
+\caption{S\&P 500 --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_sp500}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{FTSE100_actual_vs_optimized.png}
+\caption{FTSE 100 --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_ftse}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DAX40_actual_vs_optimized.png}
+\caption{DAX 40 --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_dax}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIKKEI225_actual_vs_optimized.png}
+\caption{Nikkei 225 --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_nikkei}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{HANGSENG_actual_vs_optimized.png}
+\caption{Hang Seng --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_hangseng}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIFTY50_actual_vs_optimized.png}
+\caption{Nifty 50 --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_nifty}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{CAC40_actual_vs_optimized.png}
+\caption{CAC 40 --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_cac}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ASX50_actual_vs_optimized.png}
+\caption{ASX 50 --- Actual index vs optimized portfolio paths on the test period.}
+\label{fig:actual_asx50}
+\end{figure}
+
+
+\subsection{Global Combined-Index Portfolio}
+
+We additionally construct a portfolio where the assets are the eight global benchmark indices themselves, then apply the same temperature sweep and Markowitz benchmarking workflow.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{GLOBAL_COMBINED_markowitz_frontier_temp_sweep.png}
+\caption{Global combined-index portfolio --- Markowitz frontier with TN temperature sweep.}
+\label{fig:global_markowitz}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{GLOBAL_COMBINED_actual_vs_optimized.png}
+\caption{Global combined-index portfolio --- actual equal-weight benchmark vs optimized portfolios.}
+\label{fig:global_actual}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{GLOBAL_COMBINED_pinn_results.png}
+\caption{Global combined-index portfolio --- comprehensive PINN-TTN diagnostics.}
+\label{fig:global_pinn}
+\end{figure}
+
+
+\subsection{Temperature Sweep Behaviour}
+
+The 20-point fixed-step temperature sweep produces a systematic progression:
+
+\begin{itemize}
+    \item \textbf{$T = 0.5$:}  More concentrated portfolios with stronger alignment to high-field assets.
+    \item \textbf{$T \approx 1.5\text{--}3.0$:}  Moderate concentration, often near the best out-of-sample Sharpe.
+    \item \textbf{$T \approx 5.0\text{--}7.0$:}  Well-diversified, lower Sharpe but more robust.
+    \item \textbf{$T = 10.0$:}  Near-equal-weight, minimal active risk.
+\end{itemize}
+
+\begin{physicsbox}
+The temperature sweep reveals the \emph{phase transition} in portfolio structure: as $T$ crosses a critical value $T_c$ (typically 1--3), the portfolio transitions from a ``magnetised'' state (concentrated on a few assets aligned with the external field) to a ``paramagnetic'' state (diversified, with weights responding weakly to returns).
+\end{physicsbox}
+
+Figures~\ref{fig:res_sp500}--\ref{fig:res_asx50} present the comprehensive 9-panel analysis for each market, showing the cleaned correlation, Poincar\'{e} embedding, risk--return frontier, weight evolution, in- vs.\ out-of-sample Sharpe, free energy, PINN external fields, top holdings, and Herfindahl concentration.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{SP500_pinn_results.png}
+\caption{S\&P 500 --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_sp500}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{FTSE100_pinn_results.png}
+\caption{FTSE 100 --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_ftse}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DAX40_pinn_results.png}
+\caption{DAX 40 --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_dax}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIKKEI225_pinn_results.png}
+\caption{Nikkei 225 --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_nikkei}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{HANGSENG_pinn_results.png}
+\caption{Hang Seng --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_hangseng}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{NIFTY50_pinn_results.png}
+\caption{Nifty 50 --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_nifty}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{CAC40_pinn_results.png}
+\caption{CAC 40 --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_cac}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ASX50_pinn_results.png}
+\caption{ASX 50 --- Comprehensive PINN-enhanced TTN analysis across the fixed-step temperature sweep ($0.5$ to $10.0$).}
+\label{fig:res_asx50}
+\end{figure}
+
+
+\subsection{Cross-Market Patterns}
+
+\begin{itemize}
+    \item \textbf{Developed markets} (SP500, FTSE, DAX, CAC, ASX) tend to have optimal $T^*$ in the range 1.5--4.3, reflecting well-diversified opportunity sets.
+    \item \textbf{Emerging/Asian markets} (Nikkei, Hang Seng, Nifty) show more variable $T^*$, reflecting higher heterogeneity and regime sensitivity.
+    \item The free energy $F(T)$ is monotonically decreasing for all markets, confirming thermodynamic consistency of the PINN free-energy surrogate.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{CROSS_MARKET_summary.png}
+\caption{Cross-market summary: best Sharpe per market, Sharpe heatmap across temperatures, and volatility/return curves including the global combined-index portfolio.}
+\label{fig:cross_market}
+\end{figure}
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Computational Complexity}
+\label{sec:complexity}
+
+\begin{table}[H]
+\centering
+\caption{Computational complexity per market.}
+\label{tab:complexity}
+\small
+\begin{tabular}{llp{5.5cm}}
+\toprule
+\textbf{Operation} & \textbf{Complexity} & \textbf{Notes} \\
+\midrule
+Feature extraction & $O(TN)$ & Linear scan \\
+PINN field training & $O(E \cdot W \cdot N \cdot d_h)$ & $E=200$ epochs \\
+Neural coupling training & $O(E \cdot \binom{N}{2} \cdot d_h)$ & $N^2/2$ pairs \\
+Spectral cleaner training & $O(E \cdot (N^3 + N \cdot d_h))$ & Synthetic data \\
+Free energy training & $O(E \cdot n_T \cdot A \cdot d_h)$ & $A=50$ augmentations \\
+\midrule
+RMT cleaning & $O(N^3)$ & Eigendecomposition \\
+Ward clustering & $O(N^2 \log N)$ & Per temperature \\
+TN contraction & $O(N \cdot D^2)$ & Per temperature \\
+\midrule
+\textbf{Total per market} & \multicolumn{2}{l}{$O(N^3 + E \cdot W \cdot N \cdot d_h + n_T \cdot N \cdot D^2)$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The adaptive temperature training (150 epochs, eliminated in this work) reduces wall-clock time by approximately 15--20\% per market.
+
+With full constituent universes, runtime now scales materially with market size (especially data download and covariance operations).  In practice, large universes (e.g., S\&P constituents) require substantially more wall-clock time than the original 30-asset setup.
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Temperature Sweep vs Adaptive Temperature}
+
+The fixed-step sweep trades a small amount of potential optimality for substantial gains in transparency and robustness:
+
+\begin{itemize}
+    \item The adaptive model may overfit to the specific training-window regime features, especially when the number of sub-windows is small ($\sim$20--40).
+    \item The sweep provides a \emph{Pareto frontier} of risk--return trade-offs, giving the practitioner a menu of portfolios rather than a single point estimate.
+    \item Post-hoc selection of $T^*$ via out-of-sample Sharpe is simple and interpretable.
+\end{itemize}
+
+\subsection{Covariance Visualisation as Diagnostic}
+
+The side-by-side covariance heatmaps serve as a diagnostic tool:
+\begin{itemize}
+    \item If the cleaned matrix looks drastically different from the original, the market may be in a high-noise regime ($q$ close to 1).
+    \item Persistent off-diagonal structure after cleaning confirms genuine sector correlations.
+    \item The eigenvalue bar chart directly shows which eigenvalues carry signal vs noise.
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{enumerate}
+    \item Even with 0.5 spacing, a non-uniform grid could still improve resolution near critical transition regions in some markets.
+    \item The post-hoc $T^*$ selection uses out-of-sample data, which is not available in a live setting.  A cross-validation or bootstrap approach would be more realistic.
+    \item Transaction costs and turnover are not modelled.
+\end{enumerate}
+
+
+% ██████████████████████████████████████████████████████████████
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have presented a modified PINN-enhanced tensor-network portfolio optimisation framework featuring:
+
+\begin{enumerate}
+    \item Explicit covariance/correlation heatmaps (original and post-MP-clipping) for diagnostic transparency;
+    \item A fixed-step temperature sweep ($T=0.5$ to $10.0$ in 0.5 increments) replacing the adaptive temperature network, trading marginal optimality for reproducibility and interpretability;
+    \item Dark-background visualisations for improved publication aesthetics.
+\end{enumerate}
+
+The remaining PINN components (neural external fields, neural coupling decay, neural spectral cleaner, neural free-energy surrogate) are retained, providing physics-constrained flexibility at four integration points.
+
+Applied to the eight global equity markets plus a combined-index portfolio, the framework produces systematic risk--return frontiers across the temperature spectrum, with the best out-of-sample performance often occurring at moderate temperatures ($T \approx 1.5\text{--}4.5$), corresponding to the critical region of the XY-model phase diagram.
+
+\begin{keyresult}
+The fixed-step temperature sweep provides a transparent, reproducible portfolio menu spanning the full concentration--diversification spectrum.  Combined with covariance-matrix visualisation, benchmark overlays, and actual-vs-optimized validation plots, the framework offers a principled, interpretable approach to multi-asset portfolio construction across global markets.
+\end{keyresult}
+
+
+% ██████████████████████████████████████████████████████████████
+\begin{appendices}
+
+\section{PINN Loss Functions}
+\label{app:losses}
+
+\begin{align}
+    \loss_{\text{field}} &= \text{MSE}(f_\theta(\x), h^*) + 0.1\|\Delta_t\mathbf{h}\|^2 + 0.01\|\mathbf{h}\|^2 + 0.005(\bar{h}-0.5)^2, \\[6pt]
+    \loss_{\text{coupling}} &= \text{MSE}(g_\theta(d), e^{-\alpha d}) + 0.1\,\E[\text{ReLU}(g'_\theta)] + 0.01\|\Delta g\|^2, \\[6pt]
+    \loss_{\text{spectral}} &= \text{MSE}(\tilde{\bm{\lambda}}, \bm{\lambda}_{\text{true}}) + 0.1\bigl(\text{tr}(\tilde{\Lambda})-N\bigr)^2 + 0.5\,\text{MSE}(\tilde{\bm{\lambda}}_{\text{top}}, \bm{\lambda}_{\text{true,top}}), \\[6pt]
+    \loss_{\text{free}} &= \text{MSE}(F_\chi, F_{\text{TN}}) + 0.1\,\E[\text{ReLU}(\partial F_\chi/\partial T)].
+\end{align}
+
+\section{Temperature Grid}
+\label{app:temps}
+
+\begin{table}[H]
+\centering
+\caption{Fixed-step temperature grid (selected checkpoints from $T=0.5$ to $T=10.0$).}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Index $k$} & \textbf{$T_k$} & \textbf{$\beta_k = 1/T_k$} & \textbf{Regime} \\
+\midrule
+0 & 0.500 & 2.000 & Concentrated \\
+2 & 1.500 & 0.667 & Moderate concentration \\
+5 & 3.000 & 0.333 & Balanced \\
+9 & 5.000 & 0.200 & Diversified \\
+14 & 7.500 & 0.133 & Highly diversified \\
+19 & 10.000 & 0.100 & Near-equal-weight \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hyperparameter Reference}
+\label{app:hyperparams}
+
+\begin{table}[H]
+\centering
+\caption{Complete hyperparameter reference.}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} \\
+\midrule
+Coupling decay & $\alpha$ & 0.5 \\
+Reference direction & $\phi$ & 0.0 \\
+Fourier truncation & $N_{\max}$ & 8 \\
+Bond dimension & $D$ & 17 \\
+\midrule
+External field epochs & $E_1$ & 200 \\
+Coupling epochs & $E_2$ & 150 \\
+Spectral epochs & $E_4$ & 200 \\
+Free energy epochs & $E_5$ & 300 \\
+Learning rate & $\eta$ & $10^{-3}$ \\
+\midrule
+Smoothness penalty & $\lambda_1$ & 0.1 \\
+L2 regularisation & $\lambda_2$ & 0.01 \\
+Budget conservation & $\lambda_3$ & 0.005 \\
+Monotonicity penalty & $\lambda_{\text{mono}}$ & 0.1 \\
+Trace penalty & $\lambda_{\text{tr}}$ & 0.1 \\
+Thermodynamic penalty & $\lambda_{\text{thermo}}$ & 0.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{appendices}
+
+\end{document}

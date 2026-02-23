@@ -1,0 +1,477 @@
+\documentclass[11pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{bbm}
+\usepackage{physics}
+\usepackage{multirow}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\text{Var}}
+\newcommand{\Cov}{\text{Cov}}
+\newcommand{\D}{\mathbb{D}}
+
+\title{\textbf{Free Energy Portfolio Optimization on Hyperbolic Geometry}\\[0.5em]
+\large A Statistical Mechanics Approach to Global Asset Allocation}
+
+\author{Kartikeya Chowdhry}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a novel portfolio optimization framework that combines hierarchical clustering, hyperbolic geometry, and statistical mechanics. Assets are embedded into a Poincar\'e disk based on their correlation structure via Ward hierarchical clustering. Portfolio weights emerge from an XY spin model where couplings $J_{ij} = \exp(-\alpha \cdot d_H(i,j))$ are determined by hyperbolic distances. The free energy functional $F = E_{\text{spin}} + E_{\text{return}} + E_{\text{entropy}}$ is minimized over spin configurations, with temperature $T$ acting as a control parameter that interpolates between concentrated (low-$T$) and diversified (high-$T$) portfolios. We validate the approach across \textbf{five global markets}: S\&P 500 (USA), FTSE 100 (UK), DAX 40 (Germany), Nikkei 225 (Japan), and Hang Seng (Hong Kong), using a train/test split (Jan 2023--Jan 2025 for training, Jan 2025--Jan 2026 for testing).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===============================================================================
+\section{Introduction}
+%===============================================================================
+
+Traditional portfolio optimization methods, such as Markowitz mean-variance optimization, treat the covariance matrix as an unstructured object. However, financial markets exhibit rich hierarchical structure---assets cluster by sector, geography, and factor exposure. This structure is naturally captured by tree-like graphs, which embed more efficiently in hyperbolic space than Euclidean space.
+
+We propose a framework that:
+\begin{enumerate}
+    \item Converts correlation structure to an ultrametric distance
+    \item Performs Ward hierarchical clustering to extract tree structure
+    \item Embeds the resulting tree into a Poincar\'e disk (2D hyperbolic space)
+    \item Computes geometry-aware couplings $J_{ij}$ from hyperbolic distances
+    \item Defines a free energy functional combining XY spin energy, return seeking, and entropy regularization
+    \item Uses temperature as a single parameter to control risk appetite
+\end{enumerate}
+
+This paper extends previous work by testing the framework across \textbf{five major global equity indices}, demonstrating its universality and robustness across different market structures, currencies, and economic regimes.
+
+%===============================================================================
+\section{Mathematical Framework}
+%===============================================================================
+
+\subsection{From Correlations to Ultrametric Distance}
+
+Given asset returns $r_{it}$ for assets $i = 1, \ldots, N$ and times $t = 1, \ldots, T$, we compute the correlation matrix $\rho_{ij} = \text{Corr}(r_i, r_j)$ and convert to ultrametric distance:
+\begin{equation}
+    d_{ij} = \sqrt{\frac{1 - \rho_{ij}}{2}}
+\end{equation}
+
+\subsection{Ward Hierarchical Clustering}
+
+We apply Ward's method to the distance matrix, which merges clusters to minimize within-cluster variance:
+\begin{equation}
+    \Delta(A, B) = \frac{|A| |B|}{|A| + |B|} \| \bar{x}_A - \bar{x}_B \|^2
+\end{equation}
+
+\subsection{Poincar\'e Disk Embedding}
+
+The Poincar\'e disk $\D = \{ z \in \mathbb{C} : |z| < 1 \}$ with hyperbolic distance:
+\begin{equation}
+    d_H(z_1, z_2) = \text{arccosh}\left( 1 + \frac{2|z_1 - z_2|^2}{(1 - |z_1|^2)(1 - |z_2|^2)} \right)
+\end{equation}
+
+\subsection{Free Energy Functional}
+
+\begin{equation}
+    \boxed{F(\{\theta_i\}) = \underbrace{-\sum_{i < j} J_{ij} \cos(\theta_i - \theta_j)}_{E_{\text{spin}}} \underbrace{- \lambda \sum_i \mu_i^{\text{norm}} w_i}_{E_{\text{return}}} + \underbrace{\gamma \sum_i w_i \log w_i}_{E_{\text{entropy}}}}
+\end{equation}
+
+where $J_{ij} = \exp(-\alpha \cdot d_H(z_i, z_j))$ are hyperbolic couplings and weights are:
+\begin{equation}
+    w_i = \frac{\exp(\beta \cdot h_i)}{\sum_j \exp(\beta \cdot h_j)}, \quad h_i = \cos(\theta_i - \phi) + \mu_i^{\text{norm}}, \quad \beta = 1/T
+\end{equation}
+
+%===============================================================================
+\section{Global Markets Dataset}
+%===============================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llccc}
+\toprule
+\textbf{Market} & \textbf{Index} & \textbf{Currency} & \textbf{Assets} & \textbf{Region} \\
+\midrule
+S\&P 500 & USA & USD & 30 & North America \\
+FTSE 100 & UK & GBP & 30 & Europe \\
+DAX 40 & Germany & EUR & 30 & Europe \\
+Nikkei 225 & Japan & JPY & 30 & Asia \\
+Hang Seng & Hong Kong & HKD & 30 & Asia \\
+\bottomrule
+\end{tabular}
+\caption{Global markets analyzed in this study}
+\end{table}
+
+\textbf{Training Period:} January 2023 -- January 2025 (105 weeks)\\
+\textbf{Testing Period:} January 2025 -- January 2026 (53 weeks)
+
+%===============================================================================
+\section{Results: S\&P 500 (USA)}
+%===============================================================================
+
+The S\&P 500 showed the strongest temperature response, with NVDA dominating at low temperatures due to exceptional AI-driven returns in 2023--2024.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{SP500/1_coupling_matrix.png}
+    \caption{S\&P 500: Hyperbolic coupling matrix showing sector clustering}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SP500/2_poincare_spins.png}
+    \caption{S\&P 500: Poincar\'e disk embeddings at $T=0.1$, $T=1.0$, and $T=10.0$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{SP500/3_efficient_frontier.png}
+    \caption{S\&P 500: Efficient frontier vs.\ free energy path}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{SP500/4_weight_evolution.png}
+    \caption{S\&P 500: Weight evolution across temperatures}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{SP500/5_stats_table.png}
+    \caption{S\&P 500: Portfolio statistics summary}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{SP500/6_oos_performance.png}
+    \caption{S\&P 500: Out-of-sample performance (2025)}
+\end{figure}
+
+%===============================================================================
+\section{Results: FTSE 100 (UK)}
+%===============================================================================
+
+The FTSE 100 showed more moderate returns, reflecting the UK market's defensive characteristics with significant exposure to oil majors (Shell, BP) and consumer staples.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{FTSE100/1_coupling_matrix.png}
+    \caption{FTSE 100: Hyperbolic coupling matrix}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{FTSE100/2_poincare_spins.png}
+    \caption{FTSE 100: Poincar\'e disk embeddings}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{FTSE100/3_efficient_frontier.png}
+    \caption{FTSE 100: Efficient frontier vs.\ free energy path}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{FTSE100/4_weight_evolution.png}
+    \caption{FTSE 100: Weight evolution across temperatures}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{FTSE100/5_stats_table.png}
+    \caption{FTSE 100: Portfolio statistics summary}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{FTSE100/6_oos_performance.png}
+    \caption{FTSE 100: Out-of-sample performance (2025)}
+\end{figure}
+
+%===============================================================================
+\section{Results: DAX 40 (Germany)}
+%===============================================================================
+
+The DAX 40 exhibited high volatility, driven by industrial and automotive exposure (Siemens, BMW, Mercedes-Benz) and strong performance in SAP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{DAX40/1_coupling_matrix.png}
+    \caption{DAX 40: Hyperbolic coupling matrix}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{DAX40/2_poincare_spins.png}
+    \caption{DAX 40: Poincar\'e disk embeddings}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{DAX40/3_efficient_frontier.png}
+    \caption{DAX 40: Efficient frontier vs.\ free energy path}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{DAX40/4_weight_evolution.png}
+    \caption{DAX 40: Weight evolution across temperatures}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{DAX40/5_stats_table.png}
+    \caption{DAX 40: Portfolio statistics summary}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{DAX40/6_oos_performance.png}
+    \caption{DAX 40: Out-of-sample performance (2025)}
+\end{figure}
+
+%===============================================================================
+\section{Results: Nikkei 225 (Japan)}
+%===============================================================================
+
+The Nikkei 225 showed robust performance, benefiting from yen weakness and strong semiconductor demand (Keyence, Tokyo Electron).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{NIKKEI225/1_coupling_matrix.png}
+    \caption{Nikkei 225: Hyperbolic coupling matrix}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{NIKKEI225/2_poincare_spins.png}
+    \caption{Nikkei 225: Poincar\'e disk embeddings}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{NIKKEI225/3_efficient_frontier.png}
+    \caption{Nikkei 225: Efficient frontier vs.\ free energy path}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{NIKKEI225/4_weight_evolution.png}
+    \caption{Nikkei 225: Weight evolution across temperatures}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{NIKKEI225/5_stats_table.png}
+    \caption{Nikkei 225: Portfolio statistics summary}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{NIKKEI225/6_oos_performance.png}
+    \caption{Nikkei 225: Out-of-sample performance (2025)}
+\end{figure}
+
+%===============================================================================
+\section{Results: Hang Seng (Hong Kong)}
+%===============================================================================
+
+The Hang Seng reflected China exposure with significant concentration in technology (Tencent, Alibaba) and financials (HSBC, AIA).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{HANGSENG/1_coupling_matrix.png}
+    \caption{Hang Seng: Hyperbolic coupling matrix}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{HANGSENG/2_poincare_spins.png}
+    \caption{Hang Seng: Poincar\'e disk embeddings}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{HANGSENG/3_efficient_frontier.png}
+    \caption{Hang Seng: Efficient frontier vs.\ free energy path}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{HANGSENG/4_weight_evolution.png}
+    \caption{Hang Seng: Weight evolution across temperatures}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{HANGSENG/5_stats_table.png}
+    \caption{Hang Seng: Portfolio statistics summary}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{HANGSENG/6_oos_performance.png}
+    \caption{Hang Seng: Out-of-sample performance (2025)}
+\end{figure}
+
+%===============================================================================
+\section{Cross-Market Comparison}
+%===============================================================================
+
+\subsection{Summary Statistics}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Low T (0.1)}} & \multicolumn{2}{c}{\textbf{High T (10.0)}} & \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Market} & \textbf{Return} & \textbf{Vol} & \textbf{Return} & \textbf{Vol} & \textbf{Top Asset} \\
+\midrule
+S\&P 500 & 122.0\% & 47.3\% & 30.5\% & 11.7\% & NVDA \\
+FTSE 100 & 26.6\% & 29.2\% & 5.9\% & 12.0\% & SHEL \\
+DAX 40 & 69.5\% & 60.4\% & 12.6\% & 15.0\% & SAP \\
+Nikkei 225 & 61.7\% & 31.5\% & 26.0\% & 17.4\% & Keyence \\
+Hang Seng & 45.8\% & 30.4\% & 6.9\% & 20.2\% & Tencent \\
+\bottomrule
+\end{tabular}
+\caption{Cross-market comparison of temperature effects (annualized)}
+\end{table}
+
+\subsection{Key Observations}
+
+\begin{enumerate}
+    \item \textbf{Temperature Response}: All markets show the expected pattern---low $T$ concentrates on high-return assets, high $T$ diversifies.
+    
+    \item \textbf{Return Dispersion}: S\&P 500 shows the largest return spread (122\% to 30\%) due to NVDA's exceptional 2023--2024 performance.
+    
+    \item \textbf{Volatility Reduction}: All markets show volatility reduction from low to high $T$, demonstrating diversification benefits.
+    
+    \item \textbf{Market Character}:
+    \begin{itemize}
+        \item S\&P 500: Tech-dominated, high growth
+        \item FTSE 100: Defensive, income-oriented
+        \item DAX 40: Industrial, cyclical
+        \item Nikkei 225: Export-oriented, currency-sensitive
+        \item Hang Seng: China-exposed, volatile
+    \end{itemize}
+    
+    \item \textbf{Universality}: The free energy framework produces sensible results across all markets despite different structures.
+\end{enumerate}
+
+%===============================================================================
+\section{Discussion}
+%===============================================================================
+
+\subsection{Framework Robustness}
+
+The free energy portfolio optimization demonstrates remarkable robustness across five diverse global markets:
+
+\begin{itemize}
+    \item \textbf{Different Currencies}: USD, GBP, EUR, JPY, HKD
+    \item \textbf{Different Sectors}: Tech (USA), Energy (UK), Industrial (Germany), Manufacturing (Japan), Finance (HK)
+    \item \textbf{Different Volatility Regimes}: From stable (FTSE) to volatile (DAX, Hang Seng)
+\end{itemize}
+
+\subsection{Temperature Interpretation Across Markets}
+
+The optimal temperature depends on market characteristics:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Market Characteristic} & \textbf{Optimal $T$} & \textbf{Reasoning} \\
+\midrule
+High return dispersion (S\&P) & Low ($T < 1$) & Capitalize on winners \\
+Defensive market (FTSE) & Medium ($T \approx 2$) & Balance yield vs.\ risk \\
+High volatility (DAX) & High ($T > 2$) & Reduce concentration risk \\
+\bottomrule
+\end{tabular}
+\caption{Temperature recommendations by market type}
+\end{table}
+
+\subsection{Limitations}
+
+\begin{itemize}
+    \item \textbf{Currency Effects}: Returns are in local currency; USD-based investors face FX risk
+    \item \textbf{Liquidity}: Some non-US markets have lower liquidity
+    \item \textbf{Data Quality}: Some tickers have missing data, especially in Asian markets
+    \item \textbf{Transaction Costs}: Not included; would affect rebalancing frequency
+\end{itemize}
+
+%===============================================================================
+\section{Conclusion}
+%===============================================================================
+
+We demonstrated that the free energy portfolio optimization framework:
+
+\begin{enumerate}
+    \item \textbf{Generalizes Globally}: Works across 5 major markets with different characteristics
+    \item \textbf{Provides Interpretable Control}: Temperature acts as a universal risk dial
+    \item \textbf{Captures Market Structure}: Hyperbolic embedding reflects sector clustering
+    \item \textbf{Balances Return and Risk}: Smooth transition from aggressive to defensive portfolios
+\end{enumerate}
+
+The framework offers a principled, physics-inspired approach to global asset allocation that unifies diverse markets under a single theoretical umbrella.
+
+\subsection{Future Work}
+
+\begin{itemize}
+    \item Multi-market portfolios combining assets across regions
+    \item Currency hedging within the free energy framework
+    \item Real-time temperature adjustment based on market regime
+    \item Extension to fixed income and commodities
+\end{itemize}
+
+%===============================================================================
+\appendix
+\section{Hyperparameters}
+%===============================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} \\
+\midrule
+Coupling decay & $\alpha$ & 0.5 \\
+Return-seeking strength & $\lambda$ & 5.0 \\
+Entropy regularization & $\gamma$ & 0.1 \\
+Reference direction & $\phi$ & 0.0 \\
+Optimization restarts & -- & 5 \\
+Maximum iterations & -- & 500 \\
+\bottomrule
+\end{tabular}
+\caption{Model hyperparameters (same for all markets)}
+\end{table}
+
+%===============================================================================
+\section{Software}
+%===============================================================================
+
+Analysis performed using:
+\begin{itemize}
+    \item Python 3.11 with NumPy, Pandas, SciPy, Matplotlib
+    \item yfinance for market data
+    \item Ward hierarchical clustering via \texttt{scipy.cluster.hierarchy}
+    \item L-BFGS-B optimization via \texttt{scipy.optimize.minimize}
+\end{itemize}
+
+Code: \texttt{global\_markets\_analysis.py}
+
+\end{document}
